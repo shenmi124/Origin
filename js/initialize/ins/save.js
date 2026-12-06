@@ -1,6 +1,6 @@
-﻿var player = {}
+﻿var player = {};
 var saveObj = {}
-const THISKEY = 'OriginAlpha'
+const THISKEY = 'OriginBeta'
 var DONOTSAVE = false
 
 function n(number){

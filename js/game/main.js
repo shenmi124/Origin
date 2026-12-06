@@ -1,26 +1,22 @@
 var TABBUTTON = {
     main: {
-        name(){return "建设"},
+        name(){return "主页"},
         subtab: {
             action: {
-                name(){return "主要"},
-                unlocked(){return true}
-            },
-            building: {
-                name(){return "建筑"},
-                unlocked(){return player.workshop.builderWorkshop}
+                name(){return "行动"},
+                unlocked(){return false}
             },
         }
     },
     civics: {
-        name(){return '文明'},
+        name(){return '村庄'},
         subtab: {
             allocation: {
                 name(){return "调配"},
                 unlocked(){return true}
             },
             workshop: {
-                name(){return "研究"},
+                name(){return "开发"},
                 unlocked(){return true}
             },
             network: {
@@ -28,7 +24,7 @@ var TABBUTTON = {
                 unlocked(){return player.setting.network}
             },
         },
-        unlocked(){return getResourceUnlocked('citizens')}
+        unlocked(){return player.game.stage.gte(4)}
     },
     setting: {
         name(){return "其他"},
@@ -36,18 +32,14 @@ var TABBUTTON = {
             setting: {
                 name(){return "设置"},
             },
-            tips: {
-                name(){return "记录"},
-            },
             stats: {
                 name(){return "统计"},
-                unlocked(){return false}
-            },
-            information: {
-                name(){return "信息"},
             },
             donate: {
                 name(){return "捐助"},
+            },
+            information: {
+                name(){return "信息"},
             },
         }
     },
@@ -61,7 +53,6 @@ var MAIN = {
     action: MainAction,
     building: MainBuilding,
     craft: MainCraft,
-    largeBuilding: MainLargeBuilding,
 }
 
 var CIVICS = {
@@ -73,7 +64,7 @@ var CIVICS = {
 var GAME = {
     RESOURCE,
     MAIN,
-    CIVICS,
+    CIVICS
 }
 
 var MainActionData = {
@@ -86,7 +77,7 @@ var MainActionData = {
         id(){return 'building'},
     },
     craft: {
-        name(){return '行为'},
+        name(){return '探索'},
         id(){return 'craft'},
     },
 }

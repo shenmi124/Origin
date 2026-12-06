@@ -1,3 +1,8 @@
+var T = new Date()
+var TIMESTART = new Date()
+var OFFLINETIME = new Date()
+var DIFF = 0
+
 function loadTab(){
 	let tabStr = ''
 	for(let i in TABBUTTON){
@@ -41,11 +46,10 @@ function loadTab(){
 	}
 }
 
-function loadBase(){
+function loadBase(){	
 	let resourceStr = `
 		<div id="actionEfficientID" style="font-size: 12px"><tooltip `+loadTooltip(`action`, `efficient`, null)+`>效率</tooltip>: <span id="actionEfficient"></span></div>
-		<div id="happinessEfficientID" style="font-size: 12px"><tooltip `+loadTooltip(`happiness`, `efficient`, null)+`>幸福</tooltip>: <span id="happinessEfficient"></span></div>
-		<div id="stabilityEfficientID" style="font-size: 12px"><tooltip `+loadTooltip(`stability`, `efficient`, null)+`>稳定</tooltip>: <span id="stabilityEfficient"></span></div>
+		<div id="happinessEfficientID" style="font-size: 12px"><tooltip `+loadTooltip(`happiness`, `efficient`, null)+`>幸福度</tooltip>: <span id="happinessEfficient"></span></div>
 		<br>
 	`
 	for(let i in RESOURCE['main']){
@@ -72,7 +76,7 @@ function loadBase(){
 	for(let i in MAIN['action']){
 		actionStr += '<a style="transition-duration: 1s;" id='+i+'LoadAction></a>'
 	}
-	getByID('actionLoadID', actionStr)
+	getByID('actionLoadID',actionStr)
 	for(let i in MAIN['action']){
 		getByID(i+'LoadAction',`<br id="`+i+`actionBrID"><a id="`+i+`LoadActionID" class="action"></a><button id="action`+i+`BorderID" class="bar" style="clip-path: inset(0% 0% 0% 0%);"></button>`)
 		componentAction(i)
@@ -82,7 +86,7 @@ function loadBase(){
 	for(let i in MAIN['craft']){
 		craftStr += '<a style="transition-duration: 1s;" id='+i+'LoadCraft></a>'
 	}
-	getByID('craftLoadID', craftStr)
+	getByID('craftLoadID',craftStr)
 	for(let i in MAIN['craft']){
 		getByID(i+'LoadCraft',`<br id="`+i+`craftBrID"><a id="`+i+`LoadCraftID" class="action"></a><button id="craft`+i+`BorderID" class="bar" style="clip-path: inset(0% 0% 0% 0%);"></button>`)
 		componentCraft(i)
@@ -92,32 +96,10 @@ function loadBase(){
 	for(let i in MAIN['building']){
 		buildingStr += '<a style="transition-duration: 1s;" id='+i+'LoadBuilding></a>'
 	}
-	getByID('buildingLoadID', buildingStr)
+	getByID('buildingLoadID',buildingStr)
 	for(let i in MAIN['building']){
 		getByID(i+'LoadBuilding',`<br id="`+i+`buildingBrID"><a id="`+i+`LoadBuildingID" style="display: inline-flex; padding-right: 8px"></a>`)
 		componentBuilding(i)
-	}
-	
-	let largeBuildingStr = '大型建筑<br><grey>建造速度: <a id="buildingSpeed">'+format(getBuildingSpeed())+'</a>/s</grey><br><br>'
-	largeBuildingStr += `
-		<div style="display: flex; border-right: 2px solid rgb(153, 153, 153); background: rgba(223, 223, 223, 0.33)">
-			<a style="display: inline-flex; width: 15%">建筑</a>
-			<a style="display: inline-flex; width: 15%">数量</a>
-			<a style="display: inline-flex; width: 30%">建造进度</a>
-		</div>
-	`
-	getByID('buildingSubtab', '<a id="LargeBuildingLoadID"></a>')
-	for(let i in MAIN['largeBuilding']){
-		largeBuildingStr += '<a style="transition-duration: 1s;" id='+i+'LoadLargeBuilding></a>'
-	}
-	getByID('LargeBuildingLoadID', largeBuildingStr)
-	for(let i in MAIN['largeBuilding']){
-		getByID(i+'LoadLargeBuilding',`<div id="`+i+`LoadLargeBuildingID" style="display: flex; border-right: 2px solid rgb(153, 153, 153);"></div><a id="`+i+`LoadLargeBuildingBorderID" style="display: grid; border-right: 2px solid rgb(153, 153, 153);"></a>`)
-		componentLargeBuilding(i)
-		getByID(i+'LoadLargeBuildingBorderID', `
-			<div class="largeBuildingBorder" id="`+i+`BuildingTimesBorderID" style="background: #aaa; z-index: -1; transition-duration: 0.2s; clip-path: inset(0% 100% 0% 0%);"></div>
-			<div class="largeBuildingBorder" id="`+i+`BuildingBorderID" style="background: #000; z-index: 0; transition-duration: 0.2s; clip-path: inset(0% 100% 0% 0%); margin-top: -2px;"></div>
-		`)
 	}
 
 	let citizensStr = ''
@@ -141,7 +123,7 @@ function loadBase(){
 	getByID('CitizensTip', CitizensTip())
 	
 	let workshopStr = ''
-	workshopStr += `工坊<input title="查看已购买的升级" id="workshopInput" type="checkbox" onclick="switchWorkshopBought()"><br>`
+	workshopStr += `工坊<input id="workshopInput" type="checkbox" onclick="switchWorkshopBought()"><br>`
 	for(let i in CIVICS['workshop']){
 		workshopStr += '<a style="transition-duration: 1s;" id='+i+'LoadWorkshop></a>'
 	}
@@ -164,15 +146,23 @@ function loadGame(){
 
 	calcGame()
 	gameLoader()
+
+    for(let i in MAIN['action']){
+        if(MAIN['action'][i]['cooldown']!==undefined){
+			player.action[i+'Cooldown'] = n(0)
+        }
+    }
+    for(let i in MAIN['craft']){
+        if(MAIN['craft'][i]['cooldown']!==undefined){
+			player.craft[i+'Cooldown'] = n(0)
+        }
+    }
 	
 	getByID('loadRightColumn', document.getElementById('rightColumn').innerHTML)
 }
 
 let loadingGame = function(){
 	calcPlayer()
-
-	getTmpValue()
-	getTmpValue()
 
 	loadTab()
 	loadBase()
@@ -184,10 +174,4 @@ let loadingGame = function(){
 	
 	loadSetting()
 	loadInformation()
-	
-	if(document.visibilityState==='visible'){
-		startGameLoop()
-	}else if(document.visibilityState==='hidden'){
-		startGameLoop(1)
-	}
 }

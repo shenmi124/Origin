@@ -34,7 +34,7 @@ function statsDiff(){
             }
             resU = true
             res += `
-            <div style="display: inline-grid; width: 100px">`+getResourceColorText(i)+`</div>
+            <div style="display: inline-grid; width: 100px">`+colorText(i)[1]+`</div>
             <div style="display: inline-grid; width: 100px">`+format(player['resource'][i])+`</div>
             <div style="display: inline-grid; width: 100px">`+format(player['resource'][i+'Best'])+`</div>
             <div style="display: inline-grid; width: 100px">`+format(player['resource'][i+'Total'])+`</div>
@@ -93,7 +93,7 @@ function statsDiff(){
     let craft = ''
     let craftU = false
     craft += `
-    <div style="display: inline-grid; width: 100px">行为</div>
+    <div style="display: inline-grid; width: 100px">采集</div>
     <div style="display: inline-grid; width: 100px">完成次数</div>
     <div style="display: inline-grid; width: 100px">基础耗时</div>
     <div style="display: inline-grid; width: 100px">自动耗时</div>

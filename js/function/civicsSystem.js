@@ -1,26 +1,8 @@
-function citizensAllocate(type, allocate){
+function citizensAllocate(type,allocate){
     let canAllocate = true
     for(let i in CIVICS['citizens'][type]['allocated']){
         if(n(getUnemployedJobs(i)).sub(n(CIVICS['citizens'][type]['allocated'][i]()).mul(allocate)).lt(0)){
             canAllocate = false
-        }
-    }
-    if(canAllocate>=1){
-        for(let res in tmp.civics.citizens[type].effect?.gain){
-            for(let operator in tmp.civics.citizens[type].effect.gain[res]){
-                if(operator=='sub'){
-                    let cost = n(tmp.civics.citizens[type].effect.gain[res].sub.getValue().neg()).mul(allocate)
-                    if(n(cost).lt(0)){
-                        if(player['resource'][res].lte(n(cost).abs())){
-                            if(player['citizens'][type]!==undefined){
-                                addLog(CIVICS['citizens'][type]['name']()+'因资源不足无法分配*', '#888')
-                                CitizensFix()
-                                return
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
     if(canAllocate){
@@ -29,7 +11,7 @@ function citizensAllocate(type, allocate){
             CIVICS['citizens'][type]['active']()
         }
     }else{
-        addLog('*无人任职', '#888')
+        addLog('*无人任职','#888')
     }
     CitizensFix()
 }
@@ -67,23 +49,9 @@ function getNetwork(){
 
     for(let i in CIVICS['workshop']){
         let color = '#000'
-        if(CIVICS['workshop'][i]['preliminary']==undefined){
-            color = 'green'
-        }
         if(CIVICS['workshop'][i]['keep']!==undefined){
             if(CIVICS['workshop'][i]['keep']()){
                 color = 'rgb(186, 0, 192)'
-            }
-        }
-        if(CIVICS['workshop'][i]['unlocked']!==undefined){
-            const funcString = CIVICS['workshop'][i]['unlocked'].toString().replace(/\s+/g, ' ').trim();  
-            const patterns = [
-                /function\s*\w*\s*\([^)]*\)\s*{\s*return\s+true\s*;?\s*}/,
-                /\([^)]*\)\s*=>\s*true/,
-                /\([^)]*\)\s*=>\s*{\s*return\s+true\s*;?\s*}/
-            ]
-            if(!patterns.some(pattern => pattern.test(funcString))){
-                color = '#FF9224'
             }
         }
         networkNodes.push({id: i, label: CIVICS['workshop'][i]['name'](), color: {border: color}})
@@ -124,10 +92,6 @@ function getNetwork(){
                     scaleFactor: 0.8,
                 },
             },
-            smooth: {
-                type: 'dynamic',
-                roundness: 0.2
-            }
         },
     }
     var network = new vis.Network(container, data, options);
@@ -140,7 +104,7 @@ function Upgrade(id){
         for(i in CIVICS['workshop'][id]['cost']){
             let res = n(CIVICS['workshop'][id]['cost'][i]())
             if(n(player['resource'][i]).lt(res)){
-                let name = getResourceColorText(i)
+                let name = colorText(i)[1]
                 canbuy = false
                 if(RESOURCE['main'][i]['unlocked']!==undefined){
                     if(!RESOURCE['main'][i]['unlocked']()){
@@ -169,28 +133,111 @@ function Upgrade(id){
     componentWorkshop(id)
 }
 
-function getCitizensBase(citizen, type, res, operator){
-    if(tmp.civics.citizens[citizen].effect[type][res][operator]==undefined){
-        return n(0)
+function getCitizensGainBase(id,res){
+    let mul = n(1)
+    for(let i in CIVICS['workshop']){
+        if(CIVICS['workshop'][i]['effect']?.['citizens']!==undefined){
+            for(let ib in CIVICS['workshop'][i]['effect']['citizens']){
+                if(CIVICS['workshop'][i]['effect']['citizens'][ib]['gain']?.['add']!==undefined){
+                    for(let ibga in CIVICS['workshop'][i]['effect']['citizens'][ib]['gain']['add']){
+                        if(CIVICS['workshop'][i]['effect']['citizens'][ib]['gain']['add'][ibga]['mul']!==undefined){
+                            if(ib==id && res==ibga && player['workshop'][i]){
+                                mul = mul.mul(CIVICS['workshop'][i]['effect']['citizens'][ib]['gain']['add'][ibga]['mul']())
+                            }
+                        }
+                    }
+                }
+                if(CIVICS['workshop'][i]['effect']['citizens'][ib]['effect']?.['mul']!==undefined){
+                    if(ib==id && player['workshop'][i]){
+                        mul = mul.mul(CIVICS['workshop'][i]['effect']['citizens'][ib]['effect']['mul']())
+                    }
+                }
+            }
+        }
     }
-    if(operator=='add'){
-        return tmp.civics.citizens[citizen].effect[type][res][operator].getValue()
-    }else if(operator=='addmul'){
-        return tmp.civics.citizens[citizen].effect[type][res][operator].getValue()
-    }else if(operator=='mul'){
-        return tmp.civics.citizens[citizen].effect[type][res][operator].getValue()
-    }else if(operator=='sub'){
-        return tmp.civics.citizens[citizen].effect[type][res][operator].getValue().neg()
+    for(let i in MAIN['building']){
+        if(MAIN['building'][i]['effect']?.['citizens']!==undefined){
+            for(let ie in MAIN['building'][i]['effect']['citizens']){
+                if(MAIN['building'][i]['effect']['citizens'][ie]['effect']?.['addmul']!==undefined){
+                    if(ie==id){
+                        mul = mul.mul(n(MAIN['building'][i]['effect']['citizens'][ie]['effect']['addmul']()).mul(player['building'][i+'Allocation'] ?? player['building'][i]).add(1))
+                    }
+                }
+            }
+        }
     }
+    return n(CIVICS['citizens'][id]['effect']['gain']['add'][res]()).mul(mul)
 }
 
-function getCitizensActionBase(citizen, type, effect, action, operator){
-    if(tmp.civics.citizens[citizen].effect[type][effect][action][operator]==undefined){
-        return n(0)
+function getCitizensGain(id,res){
+    if(CIVICS['citizens'][id]['effect']?.['gain']?.['add']!==undefined){
+        for(let i in CIVICS['citizens'][id]['effect']['gain']['add']){
+            let cost = n(getCitizensGainBase(id, i)).mul(player['citizens'][id] ?? player['citizens'][id])
+            if(n(cost).lt(0)){
+                if(player['resource'][i].lte(n(cost).abs())){
+                    if(player['citizens'][id]!==undefined){
+                        citizensAllocate(id, n(1).neg())
+                    }
+                    return n(0)
+                }
+            }
+        }
     }
-    if(operator=='add'){
-        return tmp.civics.citizens[citizen].effect[type][effect][action][operator].getValue()
-    }else if(operator=='sub'){
-        return tmp.civics.citizens[citizen].effect[type][effect][action][operator].getValue().neg()
+    return nc(getCitizensGainBase(id, res)).mul(player['citizens'][id])
+}
+
+function getCitizensActionBase(id,action){
+    let base = n(0)
+    let mul = n(1)
+    if(CIVICS['citizens'][id]['effect']?.['action']!==undefined){
+        for(let ia in CIVICS['citizens'][id]['effect']['action']){
+            if(ia==action){
+                base = base.add(CIVICS['citizens'][id]['effect']['action'][ia]())
+            }
+        }
     }
+    for(let i in CIVICS['workshop']){
+        if(CIVICS['workshop'][i]['effect']?.['citizens']!==undefined){
+            for(let ie in CIVICS['workshop'][i]['effect']['citizens']){
+                if(CIVICS['workshop'][i]['effect']['citizens'][ie]['effect']?.['mul']!==undefined){
+                    if(ie==id && player['workshop'][i]){
+                        mul = mul.mul(CIVICS['workshop'][i]['effect']['citizens'][ie]['effect']['mul']())
+                    }
+                }
+            }
+        }
+    }
+    return base.mul(mul)
+}
+
+function getCitizensAction(id,action){
+    return nc(getCitizensActionBase(id, action)).mul(player['citizens'][id])
+}
+
+function getCitizensCraftBase(id,craft){
+    let base = n(0)
+    let mul = n(1)
+    if(CIVICS['citizens'][id]['effect']?.['craft']!==undefined){
+        for(let ia in CIVICS['citizens'][id]['effect']['craft']){
+            if(ia==craft){
+                base = base.add(CIVICS['citizens'][id]['effect']['craft'][ia]())
+            }
+        }
+    }
+    for(let i in CIVICS['workshop']){
+        if(CIVICS['workshop'][i]['effect']?.['citizens']!==undefined){
+            for(let ie in CIVICS['workshop'][i]['effect']['citizens']){
+                if(CIVICS['workshop'][i]['effect']['citizens'][ie]['effect']?.['mul']!==undefined){
+                    if(ie==id && player['workshop'][i]){
+                        mul = mul.mul(CIVICS['workshop'][i]['effect']['citizens'][ie]['effect']['mul']())
+                    }
+                }
+            }
+        }
+    }
+    return base.mul(mul)
+}
+
+function getCitizensCraft(id,craft){
+    return nc(getCitizensCraftBase(id, craft)).mul(player['citizens'][id])
 }

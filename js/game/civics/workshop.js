@@ -1,1469 +1,1127 @@
 var CivicsWorkshop = {
-    toolWorkshop: { //工具
-        name(){return '工具'},
-        tooltip(){return '工具的发明为生产力的提高提供了更多的可能性'},
+    start: {
+        name(){return '起始'},
+        tooltip(){return '一切的开始'},
+        keep(){return true},
         cost: {
-            idea(){return n(20)},
-            stone(){return n(5)}
+            idea(){return n(10)},
         },
-        effect: [
-            {
-                type(){return 'special'},
-                side(){return 'efficient'},
-                formula(){return 'add'},
-                name(){return '效率'},
-                display(){return ['+','%']},
-                value(){return n(3)},
+    },
+
+    minute: {
+        name(){return '沙漏轮翻'},
+        keep(){return true},
+        tooltip(){return '观察沙漏,以此来判断分钟'},
+        cost: {
+            idea(){return n(5000)},
+        },
+        effect: {
+            other:{
+                happiness: {
+                    name(){return '幸福度'},
+                    effect(){return n(1)},
+                    display(){return ['+','%']},
+                }
+            },
+            unlocked:{
+                1(){return '允许玩家知晓实时游戏分'},
             }
-        ],
+        },
+        preliminary(){return ['hour']}
     },
-    axeWorkshop: { //燧石斧
-        name(){return '燧石斧'},
-        tooltip(){return '打磨,穿孔'},
-        cost: {
-            wood(){return n(5)},
-            stone(){return n(20)},
-        },
-        unlockedDisplay: [
-            '提升采集木头的获取(<mul>×</mul>1.5)',
-        ],
-        preliminary(){return ['toolWorkshop']},
-    },
-    pickaxeWorkshop: { //燧石镐
-        name(){return '燧石镐'},
-        tooltip(){return '打磨,穿孔'},
-        cost: {
-            wood(){return n(5)},
-            stone(){return n(20)},
-        },
-        unlockedDisplay: [
-            '提升采集石头的获取(<mul>×</mul>1.5)',
-        ],
-        preliminary(){return ['toolWorkshop']},
-    },
-    hoeWorkshop: { //燧石锄
-        name(){return '燧石锄'},
-        tooltip(){return '自给自足'},
-        cost: {
-            wood(){return n(5)},
-            stone(){return n(20)},
-        },
-        effect: [
-            {
-                type(){return 'adjustment'},
-                main(){return 'main'},
-                submain(){return 'building'},
-                target(){return 'farm'},
-                side(){return ['gain', 'food', 'add']},
-                formula(){return 'add'},
-                value(){return n(0.01)},
-            },
-            {
-                type(){return 'adjustment'},
-                main(){return 'main'},
-                submain(){return 'building'},
-                target(){return 'farm'},
-                side(){return ['capped', 'food', 'add']},
-                formula(){return 'add'},
-                value(){return n(5)},
-            },
-        ],
-        unlockedDisplay: [
-            '解锁职业: 农民',
-        ],
-        preliminary(){return ['toolWorkshop']},
-    },
-    shovelWorkshop: { //燧石铲
-        name(){return '燧石铲'},
-        cost: {
-            wood(){return n(50)},
-            stone(){return n(200)},
-        },
-        effect: [
-        ],
-        unlockedDisplay: [
-            '提升采集黏土的获取(<mul>×</mul>1.5)',
-        ],
-        preliminary(){return ['toolWorkshop']},
-        unlocked(){return player.stage.explore.gte(4)},
-    },
-    marketWorkshop: { //市场
-        name(){return '市场'},
-        tooltip(){return '有了基础的工具与食物的供给,你可以让你的居民专心执行一项工作的时候维持温饱'},
-        cost: {
-            food(){return n(100)},
-            wood(){return n(20)},
-            stone(){return n(50)},
-        },
-        effect: [
-            {
-                type(){return 'special'},
-                side(){return 'efficient'},
-                formula(){return 'add'},
-                name(){return '效率'},
-                display(){return ['+','%']},
-                value(){return n(2)},
-            }
-        ],
-        preliminary(){return ['toolWorkshop']},
-    },
-    lumberyardWorkshop: { //伐木场
-        name(){return '伐木场'},
-        cost: {
-            wood(){return n(10)},
-            stone(){return n(20)}
-        },
-        effect: [
-        ],
-        onBuy(){
-            player.building.lumberyard = player.building.lumberyard.add(1)
-            componentBuilding('lumberyard')
-            CitizensFix()
-        },
-        unlockedDisplay: [
-            '解锁建筑: 伐木场',
-            '解锁职业: 伐木工',
-        ],
-        preliminary(){return ['marketWorkshop']},
-    },
-    quarryWorkshop: { //采石场
-        name(){return '采石场'},
-        cost: {
-            wood(){return n(20)},
-            stone(){return n(40)},
-        },
-        effect: [
-        ],
-        onBuy(){
-            player.building.quarry = player.building.quarry.add(1)
-            componentBuilding('quarry')
-            CitizensFix()
-        },
-        unlockedDisplay: [
-            '解锁建筑: 采石场',
-            '解锁职业: 采石工',
-        ],
-        preliminary(){return ['marketWorkshop']},
-    },
-    storehouseWorkshop: { //仓库
-        name(){return '仓库'},
-        cost: {
-            wood(){return n(20)},
-            stone(){return n(50)},
-        },
-        effect: [
-        ],
-        onBuy(){
-            player.building.storehouse = player.building.storehouse.add(1)
-            componentBuilding('storehouse')
-        },
-        unlockedDisplay: [
-            '解锁建筑: 仓库',
-        ],
-        preliminary(){return ['marketWorkshop']},
-    },
-    brickReinforcementWorkshop: { //砖材加固
-        name(){return '砖材加固'},
-        cost: {
-            brick(){return n(20)},
-        },
-        effect: [
-            {
-                type(){return 'adjustment'},
-                main(){return 'main'},
-                submain(){return 'building'},
-                target(){return 'storehouse'},
-                side(){return ['capped', 'wood', 'add']},
-                formula(){return 'add'},
-                value(){return n(25)},
-            },
-            {
-                type(){return 'adjustment'},
-                main(){return 'main'},
-                submain(){return 'building'},
-                target(){return 'storehouse'},
-                side(){return ['capped', 'stone', 'add']},
-                formula(){return 'add'},
-                value(){return n(25)},
-            },
-        ],
-        unlockedDisplay: [
-            '轻微降低仓库的价格增长',
-        ],
-        preliminary(){return ['storehouseWorkshop']}
-    },
-    processingWorkshop: { //材料加工
-        name(){return '材料加工'},
-        tooltip(){return '仅仅是原料很难有效的去使用,所以你可以尝试将其加工'},
-        cost: {
-            wood(){return n(50)},
-            stone(){return n(50)},
-        },
-        effect: [
-        ],
-        unlockedDisplay: [
-            '解锁行为: 制造木板',
-            '解锁行为: 制造石板',
-            '解锁行为: 制造皮革',
-        ],
-        preliminary(){return ['marketWorkshop']},
-    },
-    logCabinWorkshop: { //木屋
-        name(){return '木屋'},
-        tooltip(){return '更加坚固的房屋'},
-        cost: {
-            plank(){return n(5)},
-        },
-        effect: [
-            {
-                type(){return 'craft'},
-                side(){return 'cooldown'},
-                target(){return 'meditation'},
-                formula(){return 'div'},
-                value(){return n(5)},
-            },
-        ],
-        unlockedDisplay: [
-            '解锁建筑: 木屋',
-            '提升冥想的思想获取(<mul>×</mul>10)',
-        ],
-        onBuy(){
-            player.building.logCabin = player.building.logCabin.add(1)
-            componentBuilding('logCabin')
-        },
-        preliminary(){return ['processingWorkshop']},
-    },
-    paperWorkshop: { //羊皮纸
-        name(){return '羊皮纸'},
-        tooltip(){return '羊皮纸的制造并不简单,现在只能以极低的效率产出'},
-        cost: {
-            leather(){return n(5)}
-        },
-        effect: [
-        ],
-        unlockedDisplay: [
-            '解锁行为: 制造纸',
-        ],
-        onBuy(){
-            gainResource('paper', n(1))
-        },
-        preliminary(){return ['processingWorkshop']},
-    },
-    mapWorkshop: { //地图
-        name(){return '地图'},
-        tooltip(){return '在此之前你们把地貌刻画在岩石之类的地方,但要想远航还是将地图刻画在纸张上更为实在'},
-        cost: {
-            paper(){return n(5)},
-        },
-        effect: [
-            {
-                type(){return 'special'},
-                side(){return 'efficient'},
-                formula(){return 'add'},
-                name(){return '效率'},
-                display(){return ['+','%']},
-                value(){return n(2)},
-            },
-        ],
-        unlockedDisplay: [
-            '探索行动上限增加',
-        ],
-        preliminary(){return ['paperWorkshop']},
-    },
-    kilnWorkshop: { //陶窑
-        name(){return '陶窑'},
-        tooltip(){return '烧一些陶瓦,用于制作<br>或许也可以用来烧一些金属'},
-        cost: {
-            stone(){return n(200)},
-            clay(){return n(10)},
-        },
-        effect: [
-        ],
-        unlockedDisplay: [
-            '解锁建筑: 陶窑',
-        ],
-        onBuy(){
-            player.building.kiln = player.building.kiln.add(1)
-            componentBuilding('kiln')
-        },
-        unlocked(){return player.stage.explore.gte(4)},
-    },
-    ceramicsIndustryWorkshop: { //制陶业
-        name(){return '制陶业'},
-        tooltip(){return '让工匠负责陶器的制作'},
-        cost: {
-            ceramic(){return n(5)},
-        },
-        effect: [
-            {
-                type(){return 'adjustment'},
-                main(){return 'civics'},
-                submain(){return 'citizens'},
-                target(){return 'artisan'},
-                side(){return ['gain', 'clay', 'add']},
-                formula(){return 'add'},
-                value(){return n(getCraftEfficiency('collectClay')).mul(0.5).mul(getEfficient('happiness'))},
-            },
-            {
-                type(){return 'adjustment'},
-                main(){return 'civics'},
-                submain(){return 'citizens'},
-                target(){return 'artisan'},
-                side(){return ['gain', 'ceramic', 'addmul']},
-                formula(){return 'add'},
-                value(){return n(0.1).mul(getEfficient('happiness'))},
-            },
-        ],
-        unlockedDisplay: [
-        ],
-        onBuy(){
-        },
-        preliminary(){return ['kilnWorkshop']},
-    },
-    ceramicMoldWorkshop: { //陶范法
-        name(){return '陶范法'},
-        tooltip(){return '将你找到的金属粒用陶范法烧制成足以用于制作工具的合金<br>青铜工具将有效的提升生产力'},
-        cost: {
-            knowledge(){return n(25)},
-            copper(){return n(5)},
-        },
-        effect: [
-            {
-                type(){return 'adjustment'},
-                main(){return 'main'},
-                submain(){return 'building'},
-                target(){return 'kiln'},
-                side(){return ['gain', 'copper', 'addmul']},
-                formula(){return 'add'},
-                value(){return n(0.05)},
-            },
-        ],
-        unlockedDisplay: [
-        ],
-        onBuy(){
-        },
-        preliminary(){return ['kilnWorkshop']},
-    },
-    dryAirBlastlnsWorkshop: { //自然干化法
-        name(){return '自然干化法'},
-        tooltip(){return '通过下渗和蒸发自然风干污泥,提升陶的获取率'},
-        cost: {
-            knowledge(){return n(250)},
-        },
-        effect: [
-            {
-                type(){return 'adjustment'},
-                main(){return 'main'},
-                submain(){return 'building'},
-                target(){return 'kiln'},
-                side(){return ['gain', 'ceramic', 'add']},
-                formula(){return 'mul'},
-                value(){return n(1.25)},
-            },
-        ],
-        preliminary(){return ['kilnWorkshop']}
-    },
-    ceramicJarWorkshop: { //陶翁
-        name(){return '陶翁'},
-        tooltip(){return '用陶翁储存粮食'},
-        cost: {
-            ceramic(){return n(500)},
-        },
-        effect: [
-            {
-                type(){return 'adjustment'},
-                main(){return 'main'},
-                submain(){return 'building'},
-                target(){return 'storehouse'},
-                side(){return ['capped', 'food', 'add']},
-                formula(){return 'add'},
-                value(){return n(25)},
-            },
-        ],
-        preliminary(){return ['kilnWorkshop']}
-    },
-    shipWorkshop: { //船
-        name(){return '船'},
-        tooltip(){return '水能载舟'},
-        cost: {
-            plank(){return n(500)},
-            manuscript(){return n(5)},
-        },
-        effect: [
-            {
-                type(){return 'special'},
-                side(){return 'efficient'},
-                formula(){return 'add'},
-                name(){return '效率'},
-                display(){return ['+','%']},
-                value(){return n(2)},
-            },
-        ],
-        unlockedDisplay: [
-            '探索行动上限增加',
-        ],
-        onBuy(){
-        },
-        unlocked(){return player.stage.explore.gte(4)},
-        preliminary(){return ['artisanWorkshop']}
-    },
-    professionalizationWorkshop: { //专业化
-        name(){return '专业化'},
-        tooltip(){return '为一些多余的人口进行专职化训练'},
+    hour: {
+        name(){return '日晷渐移'},
+        keep(){return true},
+        tooltip(){return '观察影子的位移,以此来判断时期'},
         cost: {
             idea(){return n(500)},
-            food(){return n(150)}
         },
-        effect: [
-            {
-                type(){return 'special'},
-                side(){return 'efficient'},
-                formula(){return 'add'},
-                name(){return '效率'},
-                display(){return ['+','%']},
-                value(){return n(1)},
+        effect: {
+            other:{
+                happiness: {
+                    name(){return '幸福度'},
+                    effect(){return n(1)},
+                    display(){return ['+','%']},
+                }
+            },
+            unlocked:{
+                1(){return '允许玩家知晓实时游戏时'},
             }
-        ],
-        preliminary(){return ['marketWorkshop']},
+        },
+        preliminary(){return ['day']}
     },
-    hunterWorkshop: { //猎人
-        name(){return '猎人'},
-        tooltip(){return '制造一些武器用于打猎'},
+    day: {
+        name(){return '东升西落'},
+        keep(){return true},
+        tooltip(){return '观察太阳的东升西落,以此来判断日期'},
         cost: {
-            wood(){return n(100)},
-            stone(){return n(20)},
+            idea(){return n(200)},
         },
-        effect: [
-        ],
-        unlockedDisplay: [
-            '解锁行动: 打猎',
-            '解锁资源: 力量',
-            '解锁职业: 猎人',
-        ],
-        preliminary(){return ['professionalizationWorkshop']}
-    },
-    artisanWorkshop: { //工匠
-        name(){return '工匠'},
-        tooltip(){return '工匠可以用更少的材料建造更多的建材'},
-        cost: {
-            plank(){return n(3)},
-            brick(){return n(3)},
-        },
-        effect: [
-        ],
-        unlockedDisplay: [
-            '解锁建筑: 工坊',
-            '解锁职业: 工匠',
-        ],
-        onBuy(){
-            player.building.workshop = player.building.workshop.add(1)
-            componentBuilding('workshop')
-            addLog('- 帮助 -<br>工坊可以提升制造资源的获取倍率,制造资源是与木板同类的资源,将鼠标移动到对应资源名称上查看详情<br><grey>你可以在标签页“其他-记录”中再次查看你所见过的帮助</grey>')
-            CitizensFix()
-        },
-        preliminary(){return ['professionalizationWorkshop']}
-    },
-    artistWorkshop: { //艺术家
-        name(){return '艺术家'},
-        tooltip(){return '创作艺术满足精神世界'},
-        cost: {
-            idea(){return n(500)},
-            leather(){return n(20)},
-        },
-        effect: [
-        ],
-        unlockedDisplay: [
-            '解锁建筑: 剧院',
-            '解锁职业: 艺术家',
-        ],
-        onBuy(){
-            player.building.theater = player.building.theater.add(1)
-            componentBuilding('theater')
-            CitizensFix()
-        },
-        preliminary(){return ['professionalizationWorkshop']}
-    },
-    scholarWorkshop: { //学者
-        name(){return '学者'},
-        tooltip(){return '培养一些学者进行研究'},
-        cost: {
-            idea(){return n(100)},
-            brick(){return n(10)},
-            paper(){return n(2)}
-        },
-        effect: [
-        ],
-        unlockedDisplay: [
-            '解锁资源: 思维',
-            '解锁建筑: 学院',
-            '解锁职业: 学者',
-        ],
-        onBuy(){
-            player.building.school = player.building.school.add(1)
-            componentBuilding('school')
-            CitizensFix()
-        },
-        preliminary(){return ['professionalizationWorkshop']}
-    },
-    builderWorkshop: { //建筑工
-        name(){return '建筑工'},
-        tooltip(){return '雇佣一些建筑工帮你建造一些大型建筑'},
-        cost: {
-            brick(){return n(10)},
-            ceramic(){return n(5)},
-        },
-        effect: [
-        ],
-        unlockedDisplay: [
-            '解锁职业: 建筑工',
-            '解锁页面: 建筑',
-            '解锁大型建筑: 神殿',
-        ],
-        onBuy(){
-            addLog('已解锁“建筑”子标签页,位于“建设”标签页中', 'red')
-            addLog('- 帮助 -<br>大型建筑具有更加繁琐的建造过程,但也会带来更加显著的收益<br>大型建筑的建造分为两步,首先建造大型建筑需要备材,消耗对应的资源进行备材,已准备的材料还需要让建筑工进行建造,当备材与建造进度均完成时大型建筑才算作建造完成<br>可进行建筑的大型建筑最右侧会有一个建造按钮,建造速度将平均分配给所有正在进行建造的大型建筑<br><grey>你可以在标签页“其他-记录”中再次查看你所见过的帮助')
-        },
-        preliminary(){return ['professionalizationWorkshop']}
-    },
-    metalworkerWorkshop: { //金属工人
-        name(){return '金属工人'},
-        tooltip(){return '分配一些人专门去收集金属<br>金属工人需要矿井,不过在此之前你可以让拾荒者去拾起一些金属粒'},
-        cost: {
-            copper(){return n(5)},
-        },
-        effect: [
-            {
-                type(){return 'adjustment'},
-                main(){return 'civics'},
-                submain(){return 'citizens'},
-                target(){return 'wastePicker'},
-                side(){return ['gain', 'copper', 'add']},
-                formula(){return 'add'},
-                value(){return n(getCraftEfficiency('collectCopper')).mul(0.2).mul(getEfficient('happiness'))},
+        effect: {
+            other:{
+                happiness: {
+                    name(){return '幸福度'},
+                    effect(){return n(1)},
+                    display(){return ['+','%']},
+                }
             },
-        ],
-        unlockedDisplay: [
-            '解锁职业: 金属工人'
-        ],
-        onBuy(){
-        },
-        preliminary(){return ['professionalizationWorkshop']},
-        unlocked(){return player.stage.explore.gte(4)},
-    },
-    spearWorkshop: { //长矛
-        name(){return '长矛'},
-        tooltip(){return '比棍棒更好用'},
-        cost: {
-            power(){return n(500)},
-            wood(){return n(120)},
-        },
-        effect: [
-            {
-                type(){return 'adjustment'},
-                main(){return 'civics'},
-                submain(){return 'citizens'},
-                target(){return 'hunter'},
-                side(){return ['gain', 'power', 'add']},
-                formula(){return 'mul'},
-                value(){return n(1.2)},
-            },
-        ],
-        preliminary(){return ['hunterWorkshop']},
-    },
-    bowWorkshop: { //弓
-        name(){return '弓'},
-        tooltip(){return '教会猎人们如何使用与制作合成弓和复合弓'},
-        cost: {
-            power(){return n(3000)},
-            wood(){return n(200)},
-        },
-        effect: [
-            {
-                type(){return 'adjustment'},
-                main(){return 'civics'},
-                submain(){return 'citizens'},
-                target(){return 'hunter'},
-                side(){return ['gain', 'power', 'add']},
-                formula(){return 'mul'},
-                value(){return n(1.2)},
-            },
-            {
-                type(){return 'adjustment'},
-                main(){return 'civics'},
-                submain(){return 'citizens'},
-                target(){return 'hunter'},
-                side(){return ['capped', 'power', 'add']},
-                formula(){return 'mul'},
-                value(){return n(1.2)},
-            },
-        ],
-        preliminary(){return ['hunterWorkshop']},
-    },
-    delicateToolsWorkshop: { //精细工具
-        name(){return '精细工具'},
-        tooltip(){return '让工匠专门去生产精细工具,这将会有效提高生产力'},
-        cost: {
-            wood(){return n(40)},
-            stone(){return n(150)},
-        },
-        effect: [
-            {
-                type(){return 'special'},
-                side(){return 'efficient'},
-                formula(){return 'add'},
-                name(){return '效率'},
-                display(){return ['+','%']},
-                value(){return n(2)},
+            unlocked:{
+                1(){return '允许玩家知晓已经进行了多少个游戏日'},
             }
-        ],
-        unlockedDisplay: [
-            '提升采集木头的获取(<mul>×</mul>1.25)',
-            '提升采集石头的获取(<mul>×</mul>1.25)',
-        ],
-        preliminary(){return ['artisanWorkshop']},
+        },
+        preliminary(){return ['start']},
+        unlocked(){return player.game.time.gte(144)}
     },
-    specializedToolsWorkshop: { //专业工具
-        name(){return '专业工具'},
-        tooltip(){return '一些为了制造木板与石砖的专业工具'},
-        cost: {
-            wood(){return n(40)},
-            stone(){return n(150)},
-        },
-        effect: [
-            {
-                type(){return 'craft'},
-                side(){return 'cooldown'},
-                target(){return 'craftPlank'},
-                formula(){return 'div'},
-                value(){return n(1.25)},
-            },
-            {
-                type(){return 'craft'},
-                side(){return 'cooldown'},
-                target(){return 'craftBrick'},
-                formula(){return 'div'},
-                value(){return n(1.25)},
-            },
-        ],
-        unlockedDisplay: [
-            '降低制造木板的消耗(<mul>÷</mul>1.25)',
-            '降低制造石砖的消耗(<mul>÷</mul>1.25)',
-        ],
-        preliminary(){return ['artisanWorkshop']},
-    },
-    operaWorkshop: { //歌剧
-        name(){return '歌剧'},
-        tooltip(){return '一种艺术形式'},
-        cost: {
-            idea(){return n(2400)},
-        },
-        effect: [
-            {
-                type(){return 'adjustment'},
-                main(){return 'civics'},
-                submain(){return 'citizens'},
-                target(){return 'artist'},
-                side(){return ['gain', 'idea', 'add']},
-                formula(){return 'mul'},
-                value(){return n(1.25)},
-            },
-            {
-                type(){return 'adjustment'},
-                main(){return 'civics'},
-                submain(){return 'citizens'},
-                target(){return 'artist'},
-                side(){return ['special', 'happiness', 'value']},
-                formula(){return 'add'},
-                value(){return n(0.5)},
-            },
-        ],
-        preliminary(){return ['artistWorkshop']},
-    },
-    musicalWorkshop: { //音乐剧
-        name(){return '音乐剧'},
-        tooltip(){return '另一种艺术形式'},
-        cost: {
-            idea(){return n(5600)},
-        },
-        effect: [
-            {
-                type(){return 'adjustment'},
-                main(){return 'main'},
-                submain(){return 'building'},
-                target(){return 'theater'},
-                side(){return ['gain', 'idea', 'addmul']},
-                formula(){return 'add'},
-                value(){return n(0.05)},
-            },
-            {
-                type(){return 'adjustment'},
-                main(){return 'civics'},
-                submain(){return 'citizens'},
-                target(){return 'artist'},
-                side(){return ['special', 'happiness', 'value']},
-                formula(){return 'add'},
-                value(){return n(0.5)},
-            },
-        ],
-        preliminary(){return ['artistWorkshop']},
-    },
-    manuscriptWorkshop: { //手稿
-        name(){return '手稿'},
-        tooltip(){return '将研究记录下来'},
-        cost: {
-            paper(){return n(5)},
-            knowledge(){return n(100)},
-        },
-        effect: [
-            {
-                type(){return 'adjustment'},
-                main(){return 'civics'},
-                submain(){return 'citizens'},
-                target(){return 'scholar'},
-                side(){return ['gain', 'knowledge', 'add']},
-                formula(){return 'mul'},
-                value(){return n(2)},
-            },
-        ],
-        unlockedDisplay: [
-            '解锁行为: 制造手稿',
-        ],
-        onBuy(){
-            gainResource('manuscript', n(1))
-        },
-        preliminary(){return ['scholarWorkshop']},
-    },
-    vegetableTanningWorkshop: { //植物鞣制法
-        name(){return '植物鞣制法'},
-        tooltip(){return '一种更好的皮革制法'},
-        cost: {
-            knowledge(){return n(10)}
-        },
-        effect: [
-            {
-                type(){return 'craft'},
-                side(){return 'cooldown'},
-                target(){return 'craftLeather'},
-                formula(){return 'div'},
-                value(){return n(1.2)},
-            },
-        ],
-        unlockedDisplay: [
-            '降低制造皮革的消耗(<mul>÷</mul>2)',
-        ],
-        preliminary(){return ['hunterWorkshop']},
-    },
-    airDryWorkshop: { //风干
-        name(){return '风干'},
-        tooltip(){return '储存食物的好方法'},
-        cost: {
-            knowledge(){return n(20)}
-        },
-        effect: [
-            {
-                type(){return 'adjustment'},
-                main(){return 'main'},
-                submain(){return 'building'},
-                target(){return 'storehouse'},
-                side(){return ['capped', 'food', 'add']},
-                formula(){return 'add'},
-                value(){return n(25)},
-            },
-        ],
-        unlockedDisplay: [
-        ],
-        preliminary(){return ['scholarWorkshop']},
-    },
-    latheWorkshop: { //车床
-        name(){return '车床'},
-        tooltip(){return '高效制作'},
-        cost: {
-            knowledge(){return n(50)},
-            wood(){return n(200)},
-            stone(){return n(200)},
-        },
-        effect: [
-            {
-                type(){return 'craft'},
-                side(){return 'cooldown'},
-                target(){return 'craftPlank'},
-                formula(){return 'div'},
-                value(){return n(1.2)},
-            },
-            {
-                type(){return 'craft'},
-                side(){return 'cooldown'},
-                target(){return 'craftBrick'},
-                formula(){return 'div'},
-                value(){return n(1.2)},
-            },
-        ],
-        unlockedDisplay: [
-            '降低制造木板的消耗(<mul>÷</mul>1.2)',
-            '降低制造石砖的消耗(<mul>÷</mul>1.2)',
-        ],
-        preliminary(){return ['scholarWorkshop']},
-    },
-    languageWorkshop: { //语言
-        name(){return '语言'},
-        tooltip(){return '<grey><i>“「语言作为最重要的工具,主要不是一种用于表达思想的方式,而是扮演着更为实际的角色,那就是行为控制」——《技术史》”</i></grey>'},
-        cost: {
-            knowledge(){return n(100)},
-        },
-        effect: [
-            {
-                type(){return 'special'},
-                side(){return 'stability'},
-                formula(){return 'add'},
-                name(){return '稳定'},
-                display(){return ['+','%']},
-                value(){return n(5)},
-            },
-        ],
-        unlockedDisplay: [
-        ],
-        preliminary(){return ['scholarWorkshop']},
-    },
-    beamWorkshop: { //梁
-        name(){return '梁'},
-        tooltip(){return '在建筑物或矿井中用于承重的结构'},
-        cost: {
-            knowledge(){return n(80)},
-            plank(){return n(20)},
-        },
-        effect: [
-            {
-                type(){return 'adjustment'},
-                main(){return 'main'},
-                submain(){return 'building'},
-                target(){return 'storehouse'},
-                side(){return ['capped', 'wood', 'add']},
-                formula(){return 'add'},
-                value(){return n(25)},
-            },
-            {
-                type(){return 'adjustment'},
-                main(){return 'main'},
-                submain(){return 'building'},
-                target(){return 'storehouse'},
-                side(){return ['capped', 'stone', 'add']},
-                formula(){return 'add'},
-                value(){return n(15)},
-            },
-        ],
-        unlockedDisplay: [
-            '轻微降低小屋的价格增长',
-        ],
-        onBuy(){
-        },
-        preliminary(){return ['builderWorkshop']},
-    },
-    wheelWorkshop: { //轮子
-        name(){return '轮子'},
-        tooltip(){return '转动是一种概念,而转动的所有高效工业应用都是某种轮子发展起来的'},
-        cost: {
-            knowledge(){return n(80)},
-            plank(){return n(30)},
-        },
-        effect: [
-            {
-                type(){return 'special'},
-                side(){return 'efficient'},
-                formula(){return 'add'},
-                name(){return '效率'},
-                display(){return ['+','%']},
-                value(){return n(5)},
-            }
-        ],
-        unlockedDisplay: [
-        ],
-        onBuy(){
-        },
-        preliminary(){return ['artisanWorkshop']},
-    },
-    potterWheelWorkshop: { //陶轮
-        name(){return '陶轮'},
-        tooltip(){return '为小堆可塑黏土提供离心力<funny>它实际上叫做tour</funny>'},
-        cost: {
-            knowledge(){return n(100)},
-            clay(){return n(50)},
-        },
-        effect: [
-            {
-                type(){return 'adjustment'},
-                main(){return 'main'},
-                submain(){return 'building'},
-                target(){return 'kiln'},
-                side(){return ['gain', 'ceramic', 'add']},
-                formula(){return 'mul'},
-                value(){return n(1.25)},
-            },
-        ],
-        unlockedDisplay: [
-        ],
-        onBuy(){
-        },
-        preliminary(){return ['wheelWorkshop', 'kilnWorkshop']},
-    },
-    horseWorkshop: { //马车
-        name(){return '马车'},
-        tooltip(){return '交通工具因轮子的概念有了质的飞跃'},
+    month: {
+        name(){return '阴晴圆缺'},
+        keep(){return true},
+        tooltip(){return '观察月亮的阴晴圆缺,以此来判断月份'},
         cost: {
             idea(){return n(1000)},
-            copper(){return n(20)},
-            plank(){return n(50)},
         },
-        effect: [
-            {
-                type(){return 'special'},
-                side(){return 'efficient'},
-                formula(){return 'add'},
-                name(){return '效率'},
-                display(){return ['+','%']},
-                value(){return n(5)},
+        effect: {
+            other:{
+                happiness: {
+                    name(){return '幸福度'},
+                    effect(){return n(1)},
+                    display(){return ['+','%']},
+                }
             },
-        ],
-        unlockedDisplay: [
-        ],
+            unlocked:{
+                1(){return '允许玩家知晓已经进行了多少个游戏月'},
+            }
+        },
+        preliminary(){return ['day']},
+        unlocked(){return player.game.time.gte(4320)}
+    },
+    year: {
+        name(){return '四季轮转'},
+        keep(){return true},
+        tooltip(){return '观察四季变换,以此来判断年份'},
+        cost: {
+            idea(){return n(2000)},
+        },
+        effect: {
+            other:{
+                happiness: {
+                    name(){return '幸福度'},
+                    effect(){return n(1)},
+                    display(){return ['+','%']},
+                }
+            },
+            unlocked:{
+                1(){return '允许玩家知晓已经进行了多少个游戏年'},
+            }
+        },
+        preliminary(){return ['month']},
+        unlocked(){return player.game.time.gte(51840)}
+    },
+    pickaxe: {
+        name(){return '燧石镐'},
+        tooltip(){return '用石头做出石镐以开采石头<br><grey>采集土堆时有概率获得石头</grey><joker>开采石头做出石镐以开采石头</joker>'},
+        effect: {
+            unlocked: {
+                1(){return '允许开采石堆'}
+            }
+        },
+        cost: {
+            stone(){return n(1)},
+        },
+        preliminary(){return ['start']},
+    },
+    binding: {
+        name(){return '绑定结'},
+        tooltip(){return '绑定好你的燧石镐'},
+        effect: {
+            craft: {
+                stone: {
+                    speed: {
+                        mul(){return n(1.25)}
+                    }
+                }
+            },
+            other: {
+                lucky: {
+                    name(){return '行动石堆'},
+                    effect(){return n(50)},
+                    display(){return ['幸运+','%']},
+                }
+            },
+        },
+        cost: {
+            wood(){return n(5)},
+            stone(){return n(10)},
+        },
+        preliminary(){return ['pickaxe']}
+    },
+    mountaineeringPickaxe: {
+        name(){return '手杖'},
+        tooltip(){return '提供探索加成,同时允许玩家进一步的探索<br><grey>采集石料时有概率获得石头</grey>'},
+        effect: {
+            action: {
+                explore: {
+                    speed: {
+                        mul(){return n(1.1)}
+                    }
+                }
+            },
+            other: {
+                lucky: {
+                    name(){return '行动探索'},
+                    effect(){return n(10)},
+                    display(){return ['幸运+','%']},
+                },
+                explorerHappiness: {
+                name(){return '职业'+CIVICS['citizens']['explorer']['name']()},
+                    effect(){return n(0.5)},
+                    display(){return ['幸福度修正+','%']},
+                }
+            },
+            unlocked: {
+                1(){return '探索可以找到更多事物'}
+            }
+        },
+        cost: {
+            stone(){return n(30)},
+            copper(){return n(2)},
+        },
+        preliminary(){return ['pickaxe']}
+    },
+    axe: {
+        name(){return '燧石斧'},
+        effect: {
+            unlocked: {
+                1(){return '允许将木头加工成木梁'},
+                2(){return '允许砍树<grey>#你需要先找到树</gery>'},
+            }
+        },
+        cost: {
+            wood(){return n(5)},
+            stone(){return n(30)},
+        },
+        preliminary(){return ['start']},
+    },
+    hoe: {
+        name(){return '燧石锄头'},
+        effect: {
+            building: {
+                farm: {
+                    effect: {
+                        mul(){return n(1.2)}
+                    }
+                }
+            }
+        },
+        cost: {
+            wood(){return n(200)},
+            stone(){return n(50)},
+        },
+        preliminary(){return ['start']},
+    },
+    lumberyards: {
+        name(){return '伐木场'},
+        tooltip(){return '<grey>每三个伐木场可以就业一名伐木工</grey>'},
+        effect: {
+            unlocked: {
+                1(){return '解锁建筑 伐木场'},
+                2(){return '解锁职业 伐木工'},
+            },
+        },
+        cost: {
+            wood(){return n(20)},
+            dirt(){return n(25)}
+        },
         onBuy(){
+            player.building.lumberyards = player.building.lumberyards.add(1)
+            componentBuilding('lumberyards')
+            CitizensFix()
         },
-        preliminary(){return ['wheelWorkshop']},
+        unlocked(){return player.action.explore.treeFound},
+        preliminary(){return ['axe']}
     },
-    wheelSpokeWorkshop: { //轮辐
-        name(){return '轮辐'},
-        tooltip(){return '随着轮辐的发明有轮车获得了长距离移动的能力'},
-        cost: {
-            idea(){return n(3000)},
-            copper(){return n(150)},
+    knife: {
+        name(){return '燧石小刀'},
+        tooltip(){return '<grey>力量决定了你类狩猎行为的倍率<br>当你的力量大于对方时可以进行狩猎<br>同时你的力量每溢出一倍的需求最大狩猎数量就+1</grey>'},
+        effect: {
+            other: {
+                power: {
+                    name(){return '力量'},
+                    effect(){return n(3)},
+                    display(){return ['+','']},
+                }
+            }
         },
-        effect: [
-            {
-                type(){return 'special'},
-                side(){return 'efficient'},
-                formula(){return 'add'},
-                name(){return '效率'},
-                display(){return ['+','%']},
-                value(){return n(2)},
+        cost: {
+            wood(){return n(5)},
+            stone(){return n(30)},
+        },
+        preliminary(){return ['start']},
+    },
+    armor: {
+        name(){return '护甲'},
+        effect: {
+            other: {
+                power: {
+                    name(){return '力量'},
+                    effect(){return n(2)},
+                    display(){return ['+','']},
+                }
+            }
+        },
+        cost: {
+            leather(){return n(30)},
+        },
+        preliminary(){return ['start']},
+    },
+    clothes: {
+        name(){return '皮衣'},
+        effect: {
+            other: {
+                action: {
+                    name(){return '效率'},
+                    effect(){return n(15)},
+                    display(){return ['+','%']},
+                }
+            }
+        },
+        cost: {
+            leather(){return n(20)},
+        },
+        preliminary(){return ['start']},
+    },
+    campfire: {
+        name(){return '营火'},
+        keep(){return true},
+        tooltip(){return '人们聚在一起谈论自己的想法<br>真正的开始'},
+        effect: {
+            resource: {
+                idea: {
+                    capped: {
+                        mul(){return n(1.2)}
+                    },
+                },
             },
-        ],
-        unlockedDisplay: [
-            '探索行动上限增加',
-        ],
+            unlocked: {
+                1(){return '阶段1 - 手工工场时代'},
+                2(){return '解锁建筑 货仓'},
+                3(){return '解锁建筑 粮仓'},
+                4(){return '建筑修正 庇护所->小屋'},
+                5(){return '职业修正 开拓者->探险家'},
+                6(){return '以及更多...'},
+            },
+        },
+        cost: {
+            dirt(){return n(50)},
+            wood(){return n(20)},
+            stone(){return n(20)},
+        },
         onBuy(){
+            nameCorrection('building', 'shelter', '小屋')
+            nameCorrection('citiznes', 'explorer', '探险家')
+            addLog('*以免你不知道,将鼠标移动到资源,职业等名字上可以看见对应的信息','#888')
         },
-        preliminary(){return ['horseWorkshop']},
+        preliminary(){return ['start']},
     },
-    copperAxeWorkshop: { //青铜斧
-        name(){return '青铜斧'},
+
+    mine: {
+        name(){return '矿井'},
+        tooltip(){return '在石头上搭建矿井并派人去开采矿石<br><grey>矿井会基于 行动石料 的倍率<hr>速度倍率 将提升矿井的基础产量<br>幸运倍率 将提升矿井的矿石产量'},
+        effect: {
+            unlocked: {
+                1(){return '解锁建筑 矿井'},
+                1(){return '解锁职业 矿工'},
+                3(){return '隐藏行动 土堆'},
+                4(){return '隐藏行动 石头'}
+            },
+        },
         cost: {
-            copper(){return n(5)},
+            dirt(){return n(200)},
+            wood(){return n(100)},
+            stone(){return n(150)}
         },
-        effect: [
-        ],
-        unlockedDisplay: [
-            '提升采集木头的获取(<mul>×</mul>1.5)',
-            '每个伐木场提升伐木工的效率(+0.05)',
-        ],
-        onBuy(){
-        },
-        preliminary(){return ['axeWorkshop', 'ceramicMoldWorkshop']},
-    },
-    copperPickaxeWorkshop: { //青铜镐
-        name(){return '青铜镐'},
-        tooltip(){return '更加结实的镐子,可以用来开凿浅层矿井'},
-        cost: {
-            copper(){return n(10)},
-        },
-        effect: [
-        ],
-        unlockedDisplay: [
-            '提升采集石头的获取(<mul>×</mul>1.5)',
-            '每个采石场提升采石工的效率(+0.05)',
-        ],
-        onBuy(){
-        },
-        preliminary(){return ['pickaxeWorkshop', 'ceramicMoldWorkshop']},
-    },
-    copperHoeWorkshop: { //青铜锄
-        name(){return '青铜锄'},
-        cost: {
-            copper(){return n(30)},
-        },
-        effect: [
-            {
-                type(){return 'adjustment'},
-                main(){return 'main'},
-                submain(){return 'building'},
-                target(){return 'farm'},
-                side(){return ['gain', 'food', 'add']},
-                formula(){return 'add'},
-                value(){return n(0.05)},
-            },
-            {
-                type(){return 'adjustment'},
-                main(){return 'main'},
-                submain(){return 'building'},
-                target(){return 'farm'},
-                side(){return ['capped', 'food', 'add']},
-                formula(){return 'add'},
-                value(){return n(10)},
-            },
-        ],
-        unlockedDisplay: [
-        ],
-        onBuy(){
-        },
-        preliminary(){return ['hoeWorkshop', 'ceramicMoldWorkshop']},
-    },
-    copperShovelWorkshop: { //青铜铲
-        name(){return '青铜铲'},
-        cost: {
-            copper(){return n(30)},
-        },
-        effect: [
-        ],
-        unlockedDisplay: [
-            '提升采集黏土的获取(<mul>×</mul>1.5)',
-        ],
-        onBuy(){
-        },
-        preliminary(){return ['shovelWorkshop', 'ceramicMoldWorkshop']},
-    },
-    copperSawWorkshop: { //青铜锯
-        name(){return '青铜锯'},
-        cost: {
-            copper(){return n(20)},
-        },
-        effect: [
-            {
-                type(){return 'craft'},
-                side(){return 'cooldown'},
-                target(){return 'craftPlank'},
-                formula(){return 'mul'},
-                value(){return n(0.25)},
-            },
-        ],
-        unlockedDisplay: [
-            '降低制造木板的消耗(<mul>÷</mul>4)',
-        ],
-        onBuy(){
-        },
-        preliminary(){return ['ceramicMoldWorkshop', 'toolWorkshop']},
-    },
-    copperChiselWorkshop: { //青铜凿
-        name(){return '青铜凿'},
-        cost: {
-            copper(){return n(20)},
-        },
-        effect: [
-            {
-                type(){return 'craft'},
-                side(){return 'cooldown'},
-                target(){return 'craftBrick'},
-                formula(){return 'mul'},
-                value(){return n(0.25)},
-            },
-        ],
-        unlockedDisplay: [
-            '降低制造石砖的消耗(<mul>÷</mul>4)',
-        ],
-        onBuy(){
-        },
-        preliminary(){return ['ceramicMoldWorkshop', 'toolWorkshop']},
-    },
-    copperKnifeWorkshop: { //青铜刀
-        name(){return '青铜刀'},
-        tooltip(){return '不仅是武器,同样也是用于剥皮的一把好工具'},
-        cost: {
-            power(){return n(5000)},
-            copper(){return n(60)},
-        },
-        effect: [
-            {
-                type(){return 'gain'},
-                resource(){return 'power'},
-                formula(){return 'mul'},
-                value(){return n(1.1)},
-            },
-            {
-                type(){return 'adjustment'},
-                main(){return 'civics'},
-                submain(){return 'citizens'},
-                target(){return 'hunter'},
-                side(){return ['gain', 'fur', 'add']},
-                formula(){return 'add'},
-                value(){return n(0.035).mul(getEfficient('happiness'))},
-            },
-        ],
-        preliminary(){return ['ceramicMoldWorkshop', 'hunterWorkshop']},
-    },
-    copperReinforcementWorkshop: { //铜材加固
-        name(){return '铜材加固'},
-        cost: {
-            manuscript(){return n(5)},
-            copper(){return n(100)},
-            ceramic(){return n(75)},
-        },
-        effect: [
-            {
-                type(){return 'adjustment'},
-                main(){return 'main'},
-                submain(){return 'building'},
-                target(){return 'storehouse'},
-                side(){return ['capped', 'food', 'add']},
-                formula(){return 'add'},
-                value(){return n(30)},
-            },
-            {
-                type(){return 'adjustment'},
-                main(){return 'main'},
-                submain(){return 'building'},
-                target(){return 'storehouse'},
-                side(){return ['capped', 'wood', 'add']},
-                formula(){return 'add'},
-                value(){return n(30)},
-            },
-            {
-                type(){return 'adjustment'},
-                main(){return 'main'},
-                submain(){return 'building'},
-                target(){return 'storehouse'},
-                side(){return ['capped', 'stone', 'add']},
-                formula(){return 'add'},
-                value(){return n(30)},
-            },
-            {
-                type(){return 'adjustment'},
-                main(){return 'main'},
-                submain(){return 'building'},
-                target(){return 'storehouse'},
-                side(){return ['capped', 'copper', 'add']},
-                formula(){return 'add'},
-                value(){return n(5)},
-            },
-        ],
-        unlockedDisplay: [
-            '轻微降低仓库的价格增长',
-        ],
-        onBuy(){
-        },
-        preliminary(){return ['brickReinforcementWorkshop', 'ceramicMoldWorkshop']},
-    },
-    currencyDryWorkshop: { //货币
-        name(){return '货币'},
-        tooltip(){return '现在你有了更有价值的奢侈品,你决定发型一种货币系统用于促进市场交易'},
-        cost: {
-            gold(){return n(2)}
-        },
-        effect: [
-            {
-                type(){return 'special'},
-                side(){return 'efficient'},
-                formula(){return 'add'},
-                name(){return '效率'},
-                display(){return ['+','%']},
-                value(){return n(5)},
-            },
-            {
-                type(){return 'special'},
-                side(){return 'stability'},
-                formula(){return 'add'},
-                name(){return '稳定'},
-                display(){return ['+','%']},
-                value(){return n(5)},
-            },
-        ],
-        unlockedDisplay: [
-        ],
-        preliminary(){return ['marketWorkshop']},
-        unlocked(){return getResourceUnlocked('gold')},
-    },
-    taxDryWorkshop: { //税收
-        name(){return '税收'},
-        tooltip(){return '随着人口的增加,有些居民变得更加富有了起来,向他们征收一些税钱'},
-        cost: {
-            gold(){return n(50)}
-        },
-        effect: [
-            {
-                type(){return 'adjustment'},
-                main(){return 'resource'},
-                submain(){return 'main'},
-                target(){return 'citizens'},
-                side(){return ['gain', 'gold', 'add']},
-                formula(){return 'add'},
-                value(){return n(0.002)},
-            },
-            {
-                type(){return 'adjustment'},
-                main(){return 'resource'},
-                submain(){return 'main'},
-                target(){return 'citizens'},
-                side(){return ['capped', 'gold', 'add']},
-                formula(){return 'add'},
-                value(){return n(5)},
-            },
-            {
-                type(){return 'special'},
-                side(){return 'happiness'},
-                formula(){return 'sub'},
-                name(){return '幸福'},
-                display(){return ['-','%']},
-                value(){return n(3)},
-                Class(){return 'red'}
-            },
-        ],
-        unlockedDisplay: [
-        ],
-        preliminary(){return ['currencyDryWorkshop']},
-    },
-    shallowMineWorkshop: { //浅层矿井
-        name(){return '浅层矿井'},
-        tooltip(){return '在矿脉附近挖掘竖井或斜井'},
-        cost: {
-            stone(){return n(300)},
-            plank(){return n(20)}
-        },
-        effect: [
-        ],
-        unlockedDisplay: [
-            '解锁建筑: 矿井',
-        ],
         onBuy(){
             player.building.mine = player.building.mine.add(1)
             componentBuilding('mine')
             CitizensFix()
         },
-        preliminary(){return ['copperPickaxeWorkshop', 'beamWorkshop']},
+        preliminary(){return ['campfire']}
     },
-    /*s2Workshop: { //运河 次版本完善
-        name(){return '运河'},
-        tooltip(){return ''},
-        cost: {
-            disableUnlocked(){return n(67)},
-        },
-        effect: [
-        ],
-        unlockedDisplay: [
-        ],
-        onBuy(){
-        },
-        preliminary(){return ['s1Workshop', 'builderWorkshop']},
-    },*/
-    cityRevolutionWorkshop: { //城市革命
-        name(){return '城市革命'},
-        tooltip(){return '由于宗教的发展,人们将生产力聚集了起来,其聚集点的中心便是城市中心<br>围绕城市中心与富裕的生产力你得以建造更多建筑并加速发展'},
-        cost: {
-            faith(){return n(100)},
-        },
-        effect: [
-            {
-                type(){return 'craft'},
-                side(){return 'cooldown'},
-                target(){return 'talk'},
-                formula(){return 'div'},
-                value(){return n(2)},
+    kiln: {
+        name(){return '窑炉'},
+        tooltip(){return '砖瓦匠'},
+        effect: {
+            unlocked: {
+                1(){return '解锁建筑 窑炉'},
             },
-            {
-                type(){return 'special'},
-                side(){return 'stability'},
-                formula(){return 'add'},
-                name(){return '稳定'},
-                display(){return ['+','%']},
-                value(){return n(5)},
-            },
-        ],
-        onBuy(){
         },
-        unlocked(){return player.largeBuilding.temple.gte(1)},
+        cost: {
+            dirt(){return n(500)},
+        },
+        onBuy(){
+            player.building.kiln = player.building.kiln.add(1)
+            componentBuilding('kiln')
+        },
+        preliminary(){return ['mine']}
     },
-    warehouseWorkshop: { //货仓
-        name(){return '货仓'},
-        tooltip(){return '更加坚固的仓库,足以存放更多物品'},
+    hut: {
+        name(){return '木屋'},
+        tooltip(){return '用木板搭建而成的小屋'},
+        effect: {
+            unlocked: {
+                1(){return '解锁建筑 木屋'},
+            },
+        },
         cost: {
-            plank(){return n(20)},
+            plank(){return n(100)}
+        },
+        onBuy(){
+            player.building.hut = player.building.hut.add(1)
+            componentBuilding('hut')
+        },
+        preliminary(){return ['campfire']}
+    },
+    brewery: {
+        name(){return '酿酒厂'},
+        tooltip(){return '你的居民十分不幸福,或许你需要提供一些精神物质的支持'},
+        effect: {
+            unlocked: {
+                1(){return '解锁建筑 酿酒厂'},
+            },
+        },
+        cost: {
+            plank(){return n(40)},
+            food(){return n(600)}
+        },
+        onBuy(){
+            player.building.brewery = player.building.brewery.add(1)
+            componentBuilding('brewery')
+        },
+        preliminary(){return ['campfire']}
+    },
+    circus: {
+        name(){return '马戏团'},
+        tooltip(){return '你的居民十分不幸福,或许你需要提供另一些精神物质的支持'},
+        effect: {
+            unlocked: {
+                1(){return '解锁建筑 马戏团'},
+            },
+        },
+        cost: {
+            idea(){return n(10000)},
+            leather(){return n(200)},
+        },
+        onBuy(){
+            player.building.circus = player.building.circus.add(1)
+            componentBuilding('circus')
+            CitizensFix()
+        },
+        preliminary(){return ['campfire']}
+    },
+    depth: {
+        name(){return '深层采集'},
+        tooltip(){return '<joker>deeeep</joker>'},
+        effect: {
+            citizens: {
+                miner: {
+                    effect: {
+                        mul(){return n(1.2)}
+                    }
+                }
+            },
+        },
+        cost: {
+            plank(){return n(200)},
+        },
+        preliminary(){return ['mine']}
+    },
+    supportBeam: {
+        name(){return '支撑柱'},
+        tooltip(){return '安全就业'},
+        effect: {
+            other: {
+                minerHappiness: {
+                    name(){return '职业矿工'},
+                    effect(){return n(2.5)},
+                    display(){return ['幸福度修正+','%']},
+                }
+            },
+        },
+        cost: {
+            plank(){return n(300)},
+        },
+        preliminary(){return ['mine']}
+    },
+    fireBrick: {
+        name(){return '耐火砖'},
+        tooltip(){return '用你刚刚获得的砖块重修窑炉,降低温度散失速率,变相节省燃料'},
+        effect: {
+            building: {
+                kiln: {
+                    gain: {
+                        add: {
+                            coal: {
+                                mul(){return n(0.5)}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        cost: {
+            brick(){return n(5)},
+        },
+        preliminary(){return ['kiln']}
+    },
+    highTemperature: {
+        name(){return '高温生产'},
+        tooltip(){return '或许你可以利用这高温炼制一些金属'},
+        effect: {
+            building: {
+                kiln: {
+                    gain: {
+                        add: {
+                            dirt: {
+                                mul(){return n(0.8)}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        cost: {
+            coal(){return n(150)},
+        },
+        preliminary(){return ['kiln']}
+    },
+    highTemperatureProcessing: {
+        name(){return '高温炼制'},
+        tooltip(){return '淬炼工具'},
+        effect: {
+            resource: {
+                iron: {
+                    capped: {
+                        add(){return n(150)}
+                    },
+                },
+            },
+        },
+        cost: {
+            knowledge(){return n(200)},
+            iron(){return n(20)}
+        },
+        preliminary(){return ['fireBrick', 'highTemperature']}
+    },
+    steel: {
+        name(){return '高炉'},
+        tooltip(){return '淬炼钢铁'},
+        effect: {
+            unlocked: {
+                1(){return '解锁建筑 高炉'}
+            }
+        },
+        cost: {
+            dirt(){return n(1500)},
+            iron(){return n(50)},
+            blueprint(){return n(5)}
+        },
+        onBuy(){
+            player.building.steel = player.building.steel.add(1)
+            componentBuilding('steel')
+        },
+        preliminary(){return ['fireBrick', 'highTemperature']}
+    },
+    dryAirBlastlns: {
+        name(){return '自然干化法'},
+        tooltip(){return '通过下渗和蒸发自然风干污泥,提升瓦的获取率'},
+        effect: {
+            building: {
+                kiln: {
+                    gain: {
+                        add: {
+                            brick: {
+                                mul(){return n(2)}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        cost: {
+            plank(){return n(50)},
+            knowledge(){return n(30)},
+        },
+        preliminary(){return ['kiln', 'knowledge']}
+    },
+    brickReinforcement: {
+        name(){return '砖材加固'},
+        effect: {
+            building: {
+                granary: {
+                    effect: {
+                        mul(){return n(2)}
+                    }
+                },
+                warehouse: {
+                    effect: {
+                        mul(){return n(1.2)}
+                    },
+                    capped: {
+                        add: {
+                            stone: {
+                                add(){return n(50)}
+                            }
+                        }
+                    }
+                },
+            }
+        },
+        cost: {
+            brick(){return n(20)},
+        },
+        preliminary(){return ['kiln']}
+    },
+    workshop: {
+        name(){return '工坊'},
+        tooltip(){return '现在是真正的手工工厂时代了!'},
+        effect: {
+            unlocked: {
+                1(){return '解锁建筑 工坊'}
+            }
+        },
+        cost: {
+            stone(){return n(100)},
+            brick(){return n(1)}
+        },
+        onBuy(){
+            player.building.workshop = player.building.workshop.add(1)
+            componentBuilding('workshop')
+        },
+        preliminary(){return ['kiln']}
+    },
+    lance: {
+        name(){return '长矛'},
+        tooltip(){return '锻造一些金属长矛,组建一支猎人大军'},
+        effect: {
+            unlocked: {
+                1(){return '解锁职业 猎人'}
+            },
+            other: {
+                power: {
+                    name(){return '力量'},
+                    effect(){return n(2)},
+                    display(){return ['+','']},
+                }
+            }
+        },
+        cost: {
+            stone(){return n(100)},
+            copper(){return n(20)}
+        },
+        preliminary(){return ['workshop']}
+    },
+    cooperReinforcement: {
+        name(){return '铜材加固'},
+        effect: {
+            building: {
+                warehouse: {
+                    capped: {
+                        add: {
+                            copper: {
+                                add(){return n(5)}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        cost: {
             brick(){return n(10)},
+            copper(){return n(50)},
         },
-        effect: [
-        ],
-        unlockedDisplay: [
-            '解锁建筑: 货仓',
-        ],
-        onBuy(){
-            player.building.warehouse = player.building.warehouse.add(1)
-            componentBuilding('warehouse')
-        },
-        preliminary(){return ['cityRevolutionWorkshop']},
+        preliminary(){return ['workshop']}
     },
-    libraryWorkshop: { //图书馆
-        name(){return '图书馆'},
+    copperShovel: {
+        name(){return '铜铲'},
+        effect: {
+            citizens: {
+                collector: {
+                    effect: {
+                        mul(){return n(2)}
+                    }
+                }
+            },
+            other: {
+                collectorHappiness: {
+                    name(){return '职业劳工'},
+                    effect(){return n(0.5)},
+                    display(){return ['幸福度修正+','%']},
+                }
+            },
+        },
         cost: {
-            ceramic(){return n(50)},
-            manuscript(){return n(10)}
+            copper(){return n(50)},
         },
-        effect: [
-        ],
-        unlockedDisplay: [,
-            '解锁建筑: 图书馆',
-        ],
-        onBuy(){
-            player.building.library = player.building.library.add(1)
-            componentBuilding('library')
-        },
-        preliminary(){return ['cityRevolutionWorkshop']},
+        preliminary(){return ['workshop']}
     },
-    brickHouseWorkshop: { //砖瓦房
+    landImprovement: {
+        name(){return '土地改良'},
+        effect: {
+            building: {
+                farm: {
+                    effect: {
+                        mul(){return n(1.2)}
+                    }
+                }
+            }
+        },
+        cost: {
+            dirt(){return n(1000)}
+        },
+        preliminary(){return ['copperShovel']}
+    },
+    copperAxe: {
+        name(){return '铜锯'},
+        effect: {
+            action: {
+                plank: {
+                    speed:{
+                        mul(){return n(2)}
+                    }
+                }
+            },
+            citizens: {
+                lumberjack: {
+                    effect: {
+                        mul(){return n(1.2)}
+                    }
+                }
+            },
+            other: {
+                plankCost: {
+                    name(){return '加工木板'},
+                    effect(){return n(0.5)},
+                    display(){return ['消耗×','']},
+                },
+                lumberjackHappiness: {
+                    name(){return '职业伐木工'},
+                    effect(){return n(0.5)},
+                    display(){return ['幸福度修正+','%']},
+                }
+            },
+        },
+        cost: {
+            copper(){return n(40)},
+            plank(){return n(180)}
+        },
+        preliminary(){return ['workshop']}
+    },
+    copperPickaxe: {
+        name(){return '铜镐'},
+        effect: {
+            citizens: {
+                miner: {
+                    effect: {
+                        mul(){return n(1.2)}
+                    }
+                }
+            },
+            other: {
+                minerHappiness: {
+                    name(){return '职业矿工'},
+                    effect(){return n(1)},
+                    display(){return ['幸福度修正+','%']},
+                }
+            },
+        },
+        cost: {
+            copper(){return n(80)}
+        },
+        preliminary(){return ['workshop']}
+    },
+    copperPoe: {
+        name(){return '耒耜'},
+        effect: {
+            building: {
+                farm: {
+                    effect: {
+                        mul(){return n(1.2)}
+                    }
+                }
+            },
+            other: {
+                farmerHappiness: {
+                    name(){return '职业农民'},
+                    effect(){return n(0.5)},
+                    display(){return ['幸福度修正+','%']},
+                }
+            },
+        },
+        cost: {
+            wood(){return n(50)},
+            copper(){return n(149)},
+        },
+        preliminary(){return ['workshop']}
+    },
+    copperAnvil: {
+        name(){return '铜砧'},
+        effect: {
+            other:{
+                forging: {
+                    name(){return '锻造资源'},
+                    effect(){return n(20)},
+                    display(){return ['+','%']},
+                }
+            }
+        },
+        cost: {
+            copper(){return n(120)}
+        },
+        preliminary(){return ['workshop']}
+    },
+    ironReinforcement: {
+        name(){return '金属加固'},
+        effect: {
+            building: {
+                warehouse: {
+                    effect: {
+                        mul(){return n(1.5)}
+                    }
+                }
+            }
+        },
+        cost: {
+            knowledge(){return n(150)},
+            copper(){return n(10)},
+            iron(){return n(50)},
+        },
+        preliminary(){return ['workshop', 'highTemperatureProcessing']}
+    },
+    ironShovel: {
+        name(){return '金属铲'},
+        effect: {
+            citizens: {
+                collector: {
+                    effect: {
+                        mul(){return n(1.5)}
+                    }
+                }
+            },
+        },
+        cost: {
+            knowledge(){return n(100)},
+            iron(){return n(50)},
+        },
+        preliminary(){return ['workshop', 'highTemperatureProcessing']}
+    },
+    ironAxe: {
+        name(){return '金属锯'},
+        effect: {
+            action: {
+                plank: {
+                    speed:{
+                        mul(){return n(1.5)}
+                    }
+                }
+            },
+            citizens: {
+                lumberjack: {
+                    effect: {
+                        mul(){return n(1.1)}
+                    }
+                }
+            },
+            other: {
+                plankCost: {
+                    name(){return '加工木板'},
+                    effect(){return n(0.5)},
+                    display(){return ['消耗×','']},
+                }
+            },
+        },
+        cost: {
+            knowledge(){return n(200)},
+            iron(){return n(40)},
+            plank(){return n(360)}
+        },
+        preliminary(){return ['workshop', 'highTemperatureProcessing']}
+    },
+    ironPickaxe: {
+        name(){return '金属镐'},
+        effect: {
+            citizens: {
+                miner: {
+                    effect: {
+                        mul(){return n(1.1)}
+                    }
+                }
+            },
+        },
+        cost: {
+            knowledge(){return n(300)},
+            iron(){return n(80)}
+        },
+        preliminary(){return ['workshop', 'highTemperatureProcessing']}
+    },
+    ironAnvil: {
+        name(){return '铁砧'},
+        effect: {
+            other:{
+                forging: {
+                    name(){return '锻造资源'},
+                    effect(){return n(20)},
+                    display(){return ['+','%']},
+                }
+            }
+        },
+        cost: {
+            knowledge(){return n(200)},
+            iron(){return n(120)}
+        },
+        preliminary(){return ['workshop', 'highTemperatureProcessing']}
+    },
+    parchment: {
+        name(){return '羊皮纸'},
+        tooltip(){return '用羊皮制成纸形薄片,用于书写'},
+        effect: {
+            unlocked: {
+                1(){return '解锁资源 羊皮纸'},
+                2(){return '解锁行动 加工羊皮纸'}
+            },
+        },
+        cost: {
+            leather(){return n(50)},
+        },
+        onBuy(){
+            gainResource('parchment', n(MAIN['action']['parchment']['gain']()))
+        },
+        preliminary(){return ['campfire']}
+    },
+    map: {
+        name(){return '地图'},
+        tooltip(){return '刻画地图<br><grey>通过地图你可以寻找到铁</grey>'},
+        effect: {
+            citizens: {
+                explorer: {
+                    effect: {
+                        mul(){return n(1.5)}
+                    }
+                }
+            },
+            unlocked: {
+                1(){return '探索可以找到更多事物'}
+            }
+        },
+        cost: {
+            parchment(){return n(10)},
+        },
+        onBuy(){
+            addLog('效率 不会提升 特殊 一栏下的效果' ,'#888')
+        },
+        preliminary(){return ['parchment', 'workshop']}
+    },
+    compass: {
+        name(){return '指南针'},
+        tooltip(){return '用磁石做一块指南针'},
+        effect: {
+            action: {
+                explore: {
+                    speed: {
+                        mul(){return n(1.5)}
+                    }
+                }
+            },
+            unlocked: {
+                1(){return '探索可以找到更多事物'}
+            }
+        },
+        cost: {
+            iron(){return n(5)},
+        },
+        preliminary(){return ['parchment', 'magnetFound']}
+    },
+    knowledge: {
+        name(){return '学院'},
+        tooltip(){return '非圣人莫能为,非智者莫能先'},
+        effect: {
+            unlocked: {
+                1(){return '解锁资源 思维'},
+                2(){return '解锁建筑 学院'},
+                2(){return '解锁职业 学者'}
+            },
+        },
+        cost: {
+            idea(){return n(1000)},
+            parchment(){return n(1)}
+        },
+        onBuy(){
+            player.building.school = player.building.school.add(1)
+            componentBuilding('school')
+            CitizensFix()
+        },
+        preliminary(){return ['parchment']}
+    },
+    blueprint: {
+        name(){return '蓝图'},
+        tooltip(){return '记录思维'},
+        effect: {
+            unlocked: {
+                1(){return '解锁资源 蓝图'},
+            },
+        },
+        cost: {
+            knowledge(){return n(100)},
+            parchment(){return n(1)}
+        },
+        onBuy(){
+            gainResource('blueprint', n(MAIN['action']['blueprint']['gain']()))
+        },
+        preliminary(){return ['knowledge']}
+    },
+    papermaking: {
+        name(){return '造纸术'},
+        tooltip(){return '用木材剩下来的木屑代替毛皮'},
+        effect: {
+            unlocked: {
+                1(){return '行动加工羊皮纸 消耗-20%'}
+            },
+            other:{
+                happiness: {
+                    name(){return '幸福度'},
+                    effect(){return n(5)},
+                    display(){return ['+','%']},
+                }
+            },
+        },
+        cost: {
+            parchment(){return n(50)},
+            knowledge(){return n(220)},
+        },
+        preliminary(){return ['knowledge']}
+    },
+    simplifiedMachinery: {
+        name(){return '简单机械'},
+        tooltip(){return '工业化的开端'},
+        effect: {
+            other: {
+                action: {
+                    name(){return '效率'},
+                    effect(){return n(20)},
+                    display(){return ['+','%']},
+                }
+            }
+        },
+        cost: {
+            copper(){return n(100)},
+            iron(){return n(10)},
+            blueprint(){return n(1)},
+        },
+        preliminary(){return ['workshop']}
+    },
+    pulley: {
+        name(){return '吊轮'},
+        tooltip(){return '有效提升建筑效率'},
+        effect: {
+            markdown: {
+                building: {
+                    shelter: {
+                        effect: {
+                            mul(){return n(1.2)}
+                        }
+                    },
+                    hut: {
+                        effect: {
+                            mul(){return n(1.2)}
+                        }
+                    }
+                }
+            }
+        },
+        cost: {
+            copper(){return n(50)},
+            iron(){return n(10)},
+            blueprint(){return n(3)},
+        },
+        preliminary(){return ['simplifiedMachinery']}
+    },
+    truck: {
+        name(){return '手推车'},
+        effect: {
+            citizens: {
+                collector: {
+                    effect: {
+                        mul(){return n(1.3)}
+                    }
+                }
+            },
+        },
+        cost: {
+            copper(){return n(60)},
+            iron(){return n(40)},
+        },
+        preliminary(){return ['simplifiedMachinery']}
+    },
+    elevator: {
+        name(){return '升降机'},
+        effect: {
+            unlocked: {
+                1(){return '允许在矿井中获得铁'}
+            }
+        },
+        cost: {
+            copper(){return n(100)},
+            blueprint(){return n(5)},
+        },
+        preliminary(){return ['pulley']}
+    },
+    brickHouse: {
         name(){return '砖瓦房'},
-        tooltip(){return '更更加坚固的房屋'},
-        cost: {
-            brick(){return n(300)},
-            ceramic(){return n(200)},
+        effect: {
+            unlocked: {
+                1(){return '解锁建筑 砖瓦房'}
+            }
         },
-        effect: [
-        ],
-        unlockedDisplay: [
-            '解锁建筑: 砖瓦房',
-        ],
+        cost: {
+            brick(){return n(30)}
+        },
         onBuy(){
             player.building.brickHouse = player.building.brickHouse.add(1)
             componentBuilding('brickHouse')
         },
-        preliminary(){return ['cityRevolutionWorkshop']},
+        preliminary(){return ['pulley', 'truck']}
     },
-    hymnWorkshop: { //颂歌
-        name(){return '颂歌'},
-        cost: {
-            idea(){return n(3000)},
-            faith(){return n(500)},
-        },
-        effect: [
-            {
-                type(){return 'adjustment'},
-                main(){return 'main'},
-                submain(){return 'building'},
-                target(){return 'theater'},
-                side(){return ['gain', 'faith', 'addmul']},
-                formula(){return 'add'},
-                value(){return n(0.025)},
-            },
-            {
-                type(){return 'adjustment'},
-                main(){return 'civics'},
-                submain(){return 'citizens'},
-                target(){return 'artist'},
-                side(){return ['special', 'happiness', 'value']},
-                formula(){return 'add'},
-                value(){return n(0.5)},
-            },
-        ],
-        onBuy(){
-        },
-        unlocked(){return player.largeBuilding.temple.gte(1)},
-        preliminary(){return ['artistWorkshop']},
-    },
-    pigmentWorkshop: { //颜料
-        name(){return '颜料'},
-        tooltip(){return '颜色得名于自然,却获得了一种宗教和巫术上的重要意义'},
-        cost: {
-            idea(){return n(5000)},
-            faith(){return n(300)},
-        },
-        effect: [
-            {
-                type(){return 'adjustment'},
-                main(){return 'civics'},
-                submain(){return 'citizens'},
-                target(){return 'artist'},
-                side(){return ['special', 'happiness', 'value']},
-                formula(){return 'add'},
-                value(){return n(0.5)},
-            },
-        ],
-        onBuy(){
-        },
-        unlocked(){return player.largeBuilding.temple.gte(1)},
-        preliminary(){return ['artistWorkshop']},
-    },
-    bleachingWorkshop: { //漂白土
-        name(){return '漂白土'},
-        tooltip(){return '在黏土中发现的天然白色矿物,常用于纺织品与纸张的漂白'},
-        cost: {
-            clay(){return n(200)},
-        },
-        effect: [
-            {
-                type(){return 'special'},
-                side(){return 'efficient'},
-                formula(){return 'add'},
-                name(){return '效率'},
-                display(){return ['+','%']},
-                value(){return n(3)},
-            },
-        ],
-        onBuy(){
-        },
-        preliminary(){return ['pigmentWorkshop']},
-    },
-    religiousThoughtWorkshop: { //宗教思想
-        name(){return '宗教思想'},
-        tooltip(){return '宗教思想的出现为人类提供了精神寄托和道德约束'},
-        cost: {
-            faith(){return n(1000)},
-        },
-        effect: [
-        ],
-        unlockedDisplay: [
-            '解锁职业: 传教',
-        ],
-        onBuy(){
-        },
-        unlocked(){return player.largeBuilding.temple.gte(1)},
-        preliminary(){return ['artistWorkshop']},
-    },
-    
-    mathWorkshop: { //数学 保留
-        name(){return '数学'},
+    camp: {
+        name(){return '营地'},
         keep(){return true},
-        tooltip(){return '人类抽象思维和逻辑推理的工具'},
-        cost: {
-            knowledge(){return n(100)}
+        tooltip(){return '逐步进入工业化'},
+        effect: {
+            resource: {
+                idea: {
+                    capped: {
+                        mul(){return n(1.2)}
+                    },
+                },
+            },
+            unlocked: {
+                1(){return '阶段2 - 工业时代'},
+                2(){return '在开发中解锁 决策'},
+                3(){return '在调配中解锁 贸易'},
+                4(){return '解锁建筑 蒸汽机'},
+                4(){return '解锁资源 蒸汽'},
+                5(){return '以及更多...'},
+                6(){return '<grey>#购买此项已达到游戏的残局</grey>'},
+            },
         },
-        effect: [
-            {
-                type(){return 'special'},
-                side(){return 'efficient'},
-                formula(){return 'add'},
-                name(){return '效率'},
-                display(){return ['+','%']},
-                value(){return n(0.5)},
-            }
-        ],
-        unlockedDisplay: [
-            '显示行动与行为基础耗时与实际耗时',
-        ],
-        preliminary(){return ['scholarWorkshop']},
-    },
-    sundialWorkshop: { //计时器 保留
-        name(){return '计时器'},
-        keep(){return true},
-        tooltip(){return '利用日晷等器具记录并获得准确时间'},
         cost: {
-            knowledge(){return n(200)}
+            knowledge(){return n(500)},
+            copper(){return n(100)},
+            iron(){return n(50)},
+            steel(){return n(1)},
+            brick(){return n(50)},
         },
-        effect: [
-            {
-                type(){return 'special'},
-                side(){return 'efficient'},
-                formula(){return 'add'},
-                name(){return '效率'},
-                display(){return ['+','%']},
-                value(){return n(0.5)},
-            }
-        ],
-        unlockedDisplay: [
-            '在日志下方显示游戏时',
-        ],
-        preliminary(){return ['scholarWorkshop']},
+        onBuy(){
+            getStage(5)
+        },
+        preliminary(){return ['campfire']}
     },
 }
 

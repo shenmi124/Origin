@@ -1,13 +1,14 @@
 function getWorldTime(){
-    if(player.workshop.cityRevolutionWorkshop){
-        return '城市革命'
+    if(player.workshop.camp){
+        return '蒸汽时代'
+    }
+    if(player.workshop.campfire){
+        return '手工工场时代'
     }
     return ''
 }
 
 function getGametime(){
-    let getTime = player.workshop.sundialWorkshop
-
     let time = player.game.time.mul(600)
     let year = n(time).div(31104000)
     let month = n(time).div(2592000)
@@ -20,17 +21,17 @@ function getGametime(){
     let logHour = ''
     let logMinute = ''
     let night = true
-    if(getTime){
+    if(player.workshop.minute){
         logMinute = n(minute%60).floor()+' 分 '
     }
-    if(getTime){
+    if(player.workshop.hour){
         logHour = n(hour%24).floor()+' 时 '
     }
-    if(getTime){
+    if(player.workshop.month){
         logMonth = n(month).floor()+' 月 '
         logDay = n(day%30).floor()+' 天 '
     }
-    if(getTime){
+    if(player.workshop.year){
         logYear = n(year).floor()+' 年 '
         logMonth = n(month%12).floor()+' 月 '
     }
@@ -39,7 +40,7 @@ function getGametime(){
     }else{
         night = false
     }
-    if(getTime){
+    if(player.workshop.day){
         let logTime = ''
         if(night){
             logTime = ' <grey>(夜晚)</grey>'
@@ -48,21 +49,23 @@ function getGametime(){
         }
         getByID('logTime', '<small><grey>'+getWorldTime()+'</grey><br>'+logYear+logMonth+logDay+logHour+logMinute+logTime+'</small>')
         document.title = '起源 - '+logYear+logMonth+logDay
-    }else{
-        getByID('logTime', '<small><grey>'+getWorldTime()+'</grey></small>')
-        document.title = '起源'
     }
     return [logYear+logMonth+logDay+logHour, night]
 }
 
-function getStage(){
-	if(player.stage.explore.gte(1)){
+function getStage(num){
+	if(num!==null){
+		player.game.stage = player.game.stage.max(num)
+	}
+	if(player.game.stage.gte(1)){
+	}
+	if(player.game.stage.gte(2)){
 		document.getElementById("loadResource").style.visibility = ''
         setTimeout(function(){
 			document.getElementById("loadResource").style.opacity = 1
         },100)
 	}
-	if(getResourceUnlocked('citizens')){
+	if(player.game.stage.gte(3)){
 		document.getElementById("tabButton").style.visibility = ''
 		document.getElementById("subtabButton").style.visibility = ''
         setTimeout(function(){

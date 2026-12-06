@@ -22,7 +22,7 @@ var settings = {
 					save()
 					HARDRESTCLICK = 6
 				}
-				getByID('AUTOSAVETIME', formatScientific(AUTOSAVETIME, 1))
+				getByID('AUTOSAVETIME',formatScientific(AUTOSAVETIME, 1))
 			}else{
 				AUTOSAVETIME = 60
 				if(AUTOSAVET){
@@ -105,7 +105,7 @@ var settings = {
 			},
 		},
 	},
-	action: {
+	action:{
 		name(){return '行动动画'},
 		type(){return 'choose'},
 		choose:{
@@ -120,19 +120,7 @@ var settings = {
 			},
 		}
 	},
-	effectDisplay: {
-		name(){return '效果显示'},
-		type(){return 'choose'},
-		choose:{
-			default:{
-				name(){return '普通'},
-			},
-			short:{
-				name(){return '简短'}
-			},
-		}
-	},
-	mouse: {
+	mouse:{
 		title(){return '调试'},
 		name(){return '鼠标优化'},
 		type(){return 'boolean'},
@@ -176,7 +164,7 @@ var settings = {
 	},
 	network: {
 		title(){return '实验性玩法'},
-		name(){return '工坊网状图(残局前不建议开启)'},
+		name(){return '工坊网状图'},
 		type(){return 'boolean'},
 		boolean(){return false}
 	},

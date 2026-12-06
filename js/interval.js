@@ -33,11 +33,7 @@ function getBr(){
 			}
 			if(unlocked){
 				br += 1
-			}
-			if(br>=0){
-				getByID(MainActionData[maini]['id']()+"TextID", (u ? '<br><br>' : '')+MainActionData[maini]['name']()+'<br>')
-			}else{
-				getByID(MainActionData[maini]['id']()+"TextID", '')
+				getByID(MainActionData[maini]['id']()+"TextID",(u ? '<br><br>' : '')+MainActionData[maini]['name']()+'<br>')
 			}
 			if(br%MID===0 && br!==0){
 				document.getElementById(i+maini+'BrID').style.display = ''
@@ -65,7 +61,7 @@ function getBr(){
 				br += 1
 			}
 		}else{
-			if(unlocked && player['workshop'][i]){
+			if(unlocked && preliminary && player['workshop'][i]){
 				br += 1
 			}
 		}
@@ -78,14 +74,12 @@ function getBr(){
 }
 
 function systemDiff(){
-	getEfficientValue()
-
 	for(let i in efficient){
 		let color = ''
 		if(n(getEfficient(i)).lt(1)){
 			color = 'red'
 		}
-		getByID(i+'Efficient','<span style="color: '+color+'">'+formatScientific(n(getEfficient(i)).mul(100), 1)+'%</span>')
+		getByID(i+'Efficient','<span style="color: '+color+'">'+formatScientific(n(getEfficient(i)).mul(100),1)+'%</span>')
 		if(efficient[i]['unlocked']()){
 			document.getElementById(i+'EfficientID').style.visibility = ''
 		}else{
@@ -115,10 +109,9 @@ function dataDiff(){
 			if(!getActionCanClick(i)){
 				actionSpeed = n(0)
 				player['action'][i+'Cooldown'] = n(0)
-				player['action'][i+'Click'] = false
 			}
 
-			player['action'][i+'Cooldown'] = player['action'][i+'Cooldown'].add(n(actionSpeed).mul(DIFF)).min(n(getActionCooldown(i)).mul(20))
+			player['action'][i+'Cooldown'] = player['action'][i+'Cooldown'].add(n(actionSpeed).mul(DIFF))
 
 			if(player['action'][i+'Cooldown'].gte(getActionCooldown(i)) && getActionCanClick(i)){
 				MAIN['action'][i]['onClick']()
@@ -130,7 +123,6 @@ function dataDiff(){
 					player['action'][i+'Cooldown'] = n(0)
 				}
 				player['action'][i+'Click'] = false
-				MAIN['action'][i]['afterClick']?.()
 			}
 
 			if((hasActionClick(i) || !getActionCanClick(i)) && !getActionCoerciveClick(i)){
@@ -169,10 +161,9 @@ function dataDiff(){
 			if(!getCraftCanClick(i)){
 				actionSpeed = n(0)
 				player['craft'][i+'Cooldown'] = n(0)
-				player['craft'][i+'Click'] = false
 			}
 
-			player['craft'][i+'Cooldown'] = player['craft'][i+'Cooldown'].add(n(actionSpeed).mul(DIFF)).min(n(getCraftCooldown(i)).mul(20))
+			player['craft'][i+'Cooldown'] = player['craft'][i+'Cooldown'].add(n(actionSpeed).mul(DIFF))
 
 			if(player['craft'][i+'Cooldown'].gte(getCraftCooldown(i)) && getCraftCanClick(i)){
 				MAIN['craft'][i]['onClick']()
@@ -185,7 +176,6 @@ function dataDiff(){
 					player['craft'][i+'Cooldown'] = n(0)
 				}
 				player['craft'][i+'Click'] = false
-				MAIN['craft'][i]['afterClick']?.()
 			}
 
 			if((hasCraftClick(i) || !getCraftCanClick(i)) && !getCraftCoerciveClick(i)){
@@ -268,8 +258,6 @@ function dataDiff(){
 var RESOURCEUNLOCKEDTIMES = 0
 function intervalID(){
 	dataDiff()
-	getTmpValue()
-
 	for(let i in TABBUTTON){
 		let unlocked = true
 		if(TABBUTTON[i]['unlocked']!==undefined){
@@ -312,32 +300,7 @@ function intervalID(){
 		if(MAIN['building'][i]['unlocked']!==undefined){
 			unlocked = MAIN['building'][i]['unlocked']()
 		}
-		for(let res in tmp.main.building[i].effect?.gain){
-			for(let operator in tmp.main.building[i].effect?.gain[res]){
-				if(operator=='sub'){
-					CheckBuildAllocation(i, res)
-				}
-			}
-		}
 		unlockedLoad(i+'LoadBuilding', unlocked)
-	}
-	
-	for(let i in MAIN['largeBuilding']){
-		largeBuildingUpdate(i)
-		let unlocked = true
-		if(MAIN['largeBuilding'][i]['unlocked']!==undefined){
-			unlocked = MAIN['largeBuilding'][i]['unlocked']()
-		}
-		for(let res in tmp.main.largeBuilding[i].effect?.gain){
-			for(let operator in tmp.main.largeBuilding[i].effect?.gain[res]){
-				if(operator=='sub'){
-					CheckLargeBuildAllocation(i, res)
-				}
-			}
-		}
-		getByID('buildingSpeed', format(getBuildingSpeed()))
-		getLargeBuildingID(i)
-		unlockedLoad(i+'LoadLargeBuilding', unlocked)
 	}
 
 	for(let i in MAIN['craft']){
@@ -353,7 +316,6 @@ function intervalID(){
 		if(CIVICS['citizens'][i]['unlocked']!==undefined){
 			unlocked = CIVICS['citizens'][i]['unlocked']()
 		}
-		CheckCitizensAllocation(i)
 		unlockedLoad(i+'LoadCitizens', unlocked)
 	}
 
@@ -385,72 +347,22 @@ function intervalID(){
 		unlockedLoad(i+'LoadWorkshop', unlocked && preliminary && bought)
 	}
 
-	for(let i in efficient){
-		efficientValue[i] = getEfficient(i)
-	}
-
 	getBr()
 }
 
-function renderInterval(){
-	
-}
-
-function calculateInterval(){
-
-}
-
-var visibilityState = true
-var T = new Date()
-var TIMESTART = new Date()
-var OFFLINETIME = new Date()
-var REALTIME = 0.05
-var DIFF = 0.05
-
 setInterval(function(){
+	T = new Date()
+	var OFFLINETIMEGAIN = n((Number(OFFLINETIME.getTime())-player.data.offline)/1000)
+	player.data.offline = n((Number(T.getTime())))
+	DIFF = n(Math.min((Number(T.getTime())-TIMESTART)/1000,1e100))
+	var OFFLINEBOOST = n(1).mul(player.data.devSpeed)
+	DIFF=DIFF.mul(OFFLINEBOOST)
+	TIMESTART=T.getTime()
+	
 	for(let i in settings){
 		if(settings[i]['effect']!==undefined){
 			settings[i]['effect']()
 		}
 	}
+	intervalID()
 }, 50)
-
-const timerWorker = createTimerWorker()
-timerWorker.addEventListener('message', function(e) {
-    if(e.data.loop==='main'){
-        //if(isPaused){return}
-        const periods = e.data.periods
-
-		if(periods!==1){
-			console.log('处理帧数: '+periods)
-		}
-        for(let i = 0; i < periods; i++){
-			DIFF = n(REALTIME).mul(player.data.devSpeed)
-            intervalID()
-        }
-    }
-})
-
-function startGameLoop(fps = 20){
-    timerWorker.postMessage({
-        loop: 'start',
-        period: 1000 / fps
-    })
-	REALTIME = 1 / fps
-}
-
-function stopGameLoop(){
-    timerWorker.postMessage({
-        loop: 'clear'
-    })
-}
-
-document.addEventListener('visibilitychange', function(){
-	if(document.visibilityState==='visible'){
-		stopGameLoop()
-		startGameLoop()
-	}else if(document.visibilityState==='hidden'){
-		stopGameLoop()
-		startGameLoop(1)
-	}
-})

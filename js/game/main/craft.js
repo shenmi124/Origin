@@ -1,453 +1,424 @@
 let MainCraft = {
-    meditation: {
-        name(){return '冥想'},
-        gain(){
-            let mul = n(1)
-            if(player.workshop.logCabinWorkshop){
-                mul = mul.mul(5)
-            }
-            return [n(1).mul(mul)]
+    bloodStone: {
+        name(){return '血石碎片'},
+        capped(){return n(1)},
+        tooltip(){
+            let times = '<red>'+formatWhole(player.action.explore.bloodStone)+'</red> <grey>/ '+formatWhole(this.capped())+'</grey>'
+            return times
         },
+        cooldown(){return n(1)},
         onClick(){
-            gainResource('idea', n(MAIN['craft']['meditation']['gain']()[0]))
+            gainResource('bloodStone', n(1))
         },
-        afterClick(){
-            player.craft.meditationClick = true
-        },
-        handoff(){
-            handoffCollect('meditation')
-        },
-        coerciveClick(){return true},
-        tooltip(){return '思考现状'+(getResourceUnlocked('citizens') ? '<hr>'+format(getCraftEfficiency('meditation'))+getResourceColorText('idea')+'/s' : '')+getCollectDisplay()},
-        unlocked(){return player.stage.explore.gte(2)},
-        cooldown(){return n(15)},
+        canClick(){return player.action.explore.bloodStoneFound},
+        unlocked(){return player.action.explore.bloodStoneFound && player.resource.bloodStone.lte(0)},
     },
-    talk: {
-        name(){return '交谈'},
+    citizens: {
+        name(){return '原住民'},
+        capped(){return n(2).mul(n(getCitizensEffect('explorer', 'memory')).add(1)).floor()},
+        tooltip(){
+            let times = '<hr>已标记: '+formatWhole(player.action.explore.citizens,0)+' <grey>/ '+formatWhole(this.capped(),0)+' (遗忘)</grey>'
+            return '他们为你工作,而你给与他们住所与食物<br>公平的交易<hr><grey>你需要提供食物与住所,否则他们不会跟随你</grey>'+times
+        },
         onClick(){
             gainResource('citizens', n(1))
+            player.action.explore.citizens = player.action.explore.citizens.sub(1)
             CitizensFix()
-            if(!getCraftCoerciveClick('talk')){
-                player.game.collecting = null
-            }
+            
+            getStage(4)
         },
-        afterClick(){
-            player.craft.talkClick = true
-        },
-        handoff(){
-            handoffCollect('talk')
-        },
-        coerciveClick(){return n(getResourceCapped('citizens')).sub(player.resource.citizens).gte(1)},
-        canClick(){return n(getResourceCapped('citizens')).sub(player.resource.citizens).gte(1)},
-        tooltip(){return '提供住所和食物,尝试让这的原住民追随你'+getCollectDisplay()},
-        unlocked(){return player.stage.explore.gte(3)},
-        cooldown(){return n(30)},
-    },
-    collectFood: {
-        name(){return '采集食物'},
-        gain(){return [n(1)]},
-        onClick(){
-            gainResource('food', n(MAIN['craft']['collectFood']['gain']()[0]))
-        },
-        afterClick(){
-            player.craft.collectFoodClick = true
-        },
-        handoff(){
-            handoffCollect('collectFood')
-        },
-        coerciveClick(){return true},
-        tooltip(){
-            return '花费一些时间采集一些食物'+(getResourceUnlocked('citizens') ? '<hr>'+format(getCraftEfficiency('collectFood'))+getResourceColorText('food')+'/s' : '')+getCollectDisplay()
-        },
-        unlocked(){return player.stage.explore.gte(1)},
-        cooldown(){return n(5)},
-    },
-    collectWood: {
-        name(){return '采集木头'},
-        gain(){
-            let mul = n(1)
-            if(player.workshop.delicateToolsWorkshop){
-                mul = mul.mul(1.25)
-            }
-            if(player.workshop.axeWorkshop){
-                mul = mul.mul(1.5)
-            }
-            if(player.workshop.copperAxeWorkshop){
-                mul = mul.mul(1.5)
-            }
-            return [n(0.25).mul(mul), n(1).mul(mul)]
-        },
-        onClick(){
-            gainResource('wood', n(Math.random()).mul(MAIN['craft']['collectWood']['gain']()[1]))
-        },
-        afterClick(){
-            player.craft.collectWoodClick = true
-        },
-        handoff(){
-            handoffCollect('collectWood')
-        },
-        coerciveClick(){return true},
-        tooltip(){
-            return '花费一些时间采集一些木头'+(getResourceUnlocked('citizens') ? '<hr>'+format(getCraftEfficiency('collectWood'))+getResourceColorText('wood')+'/s' : '')+getCollectDisplay()
-        },
-        unlocked(){return player.stage.explore.gte(3)},
-        cooldown(){
-            let mul = n(1)
-            if(player.workshop.axeWorkshop){
-                mul = n(1.5)
-            }
-            return n(10).div(mul)
-        },
-    },
-    collectStone: {
-        name(){return '采集石头'},
-        gain(){
-            let mul = n(1)
-            if(player.workshop.delicateToolsWorkshop){
-                mul = mul.mul(1.25)
-            }
-            if(player.workshop.pickaxeWorkshop){
-                mul = mul.mul(1.5)
-            }
-            if(player.workshop.copperPickaxeWorkshop){
-                mul = mul.mul(1.5)
-            }
-            return [n(1).mul(mul), n(3).mul(mul)]
-        },
-        onClick(){
-            gainResource('stone', n(MAIN['craft']['collectStone']['gain']()[0]).add(n(Math.random()).mul(MAIN['craft']['collectStone']['gain']()[1])))
-        },
-        afterClick(){
-            player.craft.collectStoneClick = true
-        },
-        handoff(){
-            handoffCollect('collectStone')
-        },
-        coerciveClick(){return true},
-        tooltip(){
-            return '花费一些时间采集一些石头'+(getResourceUnlocked('citizens') ? '<hr>'+format(getCraftEfficiency('collectStone'))+getResourceColorText('stone')+'/s' : '')+getCollectDisplay()
-        },
-        unlocked(){return player.stage.explore.gte(3)},
-        cooldown(){
-            let mul = n(1)
-            if(player.workshop.pickaxeWorkshop){
-                mul = n(1.5)
-            }
-            return n(10).div(mul)
-        },
-    },
-    collectClay: {
-        name(){return '采集黏土'},
-        gain(){
-            let mul = n(1)
-            if(player.workshop.shovelWorkshop){
-                mul = mul.mul(1.5)
-            }
-            if(player.workshop.copperShovelWorkshop){
-                mul = mul.mul(1.5)
-            }
-            return [n(0.6).mul(mul), n(1.2).mul(mul)]
-        },
-        onClick(){
-            gainResource('clay', n(MAIN['craft']['collectClay']['gain']()[0]).add(n(Math.random()).mul(MAIN['craft']['collectClay']['gain']()[1])))
-        },
-        afterClick(){
-            player.craft.collectClayClick = true
-        },
-        handoff(){
-            handoffCollect('collectClay')
-        },
-        coerciveClick(){return true},
-        tooltip(){
-            return '花费一些时间采集一些黏土'+(getResourceUnlocked('citizens') ? '<hr>'+format(getCraftEfficiency('collectClay'))+getResourceColorText('clay')+'/s' : '')+getCollectDisplay()
-        },
-        unlocked(){return player.stage.explore.gte(4)},
-        cooldown(){
-            let mul = n(1)
-            return n(5).div(mul)
-        },
-    },
-    collectCopper: {
-        name(){return '采集金属粒'},
-        gain(){
-            let mul = n(1)
-            return [n(0.5).mul(mul), n(1).mul(mul), n(0.1).mul(mul), n(0.2).mul(mul)]
-        },
-        onClick(){
-            gainResource('copper', n(MAIN['craft']['collectCopper']['gain']()[0]).add(n(Math.random()).mul(MAIN['craft']['collectCopper']['gain']()[1])))
-            if(Math.random() > 0.9){
-                gainResource('gold', n(MAIN['craft']['collectCopper']['gain']()[2]).add(n(Math.random()).mul(MAIN['craft']['collectCopper']['gain']()[3])))
-            }
-        },
-        afterClick(){
-            player.craft.collectCopperClick = true
-        },
-        handoff(){
-            handoffCollect('collectCopper')
-        },
-        coerciveClick(){return true},
-        tooltip(){
-            return '花费一些时间在河边采集一些金属粒'+(getResourceUnlocked('citizens') ? '<hr>'+format(getCraftEfficiency('collectCopper'))+getResourceColorText('copper')+'/s' : '')+getCollectDisplay()
-        },
-        unlocked(){return player.stage.explore.gte(4)},
-        cooldown(){
-            let mul = n(1)
-            return n(30).div(mul)
-        },
-    },
-    craftPlank: {
-        name(){return '制造木板'},
-        cost(){
-            let base = n(20)
-            if(player.workshop.latheWorkshop){
-                base = base.div(1.1)
-            }
-            if(player.workshop.specializedToolsWorkshop){
-                base = base.div(1.25)
-            }
-            if(player.workshop.copperSawWorkshop){
-                base = base.div(4)
-            }
-            return base
-        },
-        costSecond(){
-            let cost = this.cost()
-            return cost.div(getCraftCooldown('craftPlank')).mul(efficientValue.action)
-        },
-        gain(){
-            return n(1).mul(getCraftEfficient())
-        },
-        gainSecond(){
-            let gain = this.gain()
-            return gain.div(getCraftCooldown('craftPlank')).mul(efficientValue.action)
-        },
-        canCraft(){
-            return player.resource.wood.gte(this.cost())
-        },
-        onClick(){
-            gainResource('wood', n(this.cost()).neg())
-            gainResource('plank', n(this.gain()))
-            if(!getCraftCoerciveClick('craftPlank')){
-                player.game.collecting = null
-            }
-        },
-        afterClick(){
-            player.craft.craftPlankClick = true
-        },
-        handoff(){
-            handoffCollect('craftPlank')
-        },
-        coerciveClick(){return this.canCraft()},
-        canClick(){return this.canCraft()},
-        tooltip(){
-            let gain = '<hr>'+format(this.cost())+getResourceText('wood', true)+' -> '+format(this.gain())+getResourceText('plank', true)
-            gain += '<br><grey>'+format(this.costSecond())+getResourceText('wood', true)+'/s -> '+format(this.gainSecond())+getResourceText('plank', true)+'/s</grey>'
-            return '将木材加工成木板'+gain+getCollectDisplay()
-        },
-        unlocked(){return player.workshop.processingWorkshop},
         cooldown(){return n(20)},
+        canClick(){return player.action.explore.citizens.gte(1) && player.resource.food.gt(0) && player.resource.citizens.lt(getResourceCapped('citizens'))},
+        unlocked(){return player.action.explore.citizensFound==true},
     },
-    craftBrick: {
-        name(){return '制造石砖'},
-        cost(){
-            let base = n(75)
-            if(player.workshop.latheWorkshop){
-                base = base.div(1.1)
+    collect: {
+        name(){return '土堆'},
+        capped(){return n(5).mul(n(getCitizensEffect('explorer', 'memory')).add(1)).floor()},
+        gain: {
+            dirt: {
+                probability(){return n(100)},
+                base(){return n(1)},
+                float(){return n(1.5)},
+                unlocked(){return true},
+            },
+            stone: {
+                probability(){return n(10)},
+                base(){return n(0.25)},
+                float(){return n(0.5)},
+                unlocked(){return true},
+            },
+            copper: {
+                probability(){return n(2.5)},
+                base(){return n(0.05)},
+                float(){return n(0.1)},
+                unlocked(){return true},
+            },
+
+            stardust: {
+                probability(){return n(0.01)},
+                base(){return n(1)},
+                float(){return n(0)},
+                unlocked(){return true},
+            },
+        },
+        luck(){
+            let base = n(1)
+            return base
+        },
+        mul(){
+            let base = n(1)
+            return base
+        },
+        onClick(){
+            getStage(2)
+
+            for(i in MAIN['craft']['collect']['gain']){
+                let exp = n(Math.random() * 100)
+                let unlocked = true
+                if(MAIN['craft']['collect']['gain'][i]['unlocked']!==undefined){
+                    unlocked = MAIN['craft']['collect']['gain'][i]['unlocked']
+                }
+                if(unlocked){
+                    if(n(MAIN['craft']['collect']['gain'][i]['probability']()).gte(exp)){
+                        let random = n(Math.random()).mul(MAIN['craft']['collect']['gain'][i]['float']())
+                        gainResource(i, n(MAIN['craft']['collect']['gain'][i]['base']()).add(random))
+                        if(MAIN['craft']['collect']['gain'][i]['tooltip']!==undefined){
+                            addLog(MAIN['craft']['collect']['gain'][i]['tooltip']())
+                        }
+                    }
+                }
             }
-            if(player.workshop.specializedToolsWorkshop){
-                base = base.div(1.25)
+            
+            player.action.explore.collect = player.action.explore.collect.sub(1)
+        },
+        tooltip(){
+            let base = ''
+            let gain = ''
+            let mul = ''
+            let luck = ''
+            let hr = ''
+            if(n(MAIN['craft']['collect']['luck']()).gt(1)){
+                luck = '<div>幸运倍率:<br><li-hid>×'+format(MAIN['craft']['collect']['luck']())+'</div>'
+                hr = '<hr>'
             }
-            if(player.workshop.copperChiselWorkshop){
-                base = base.div(4)
+            if(n(MAIN['craft']['collect']['mul']()).gt(1)){
+                mul = '<div>产出倍率:<br><li-hid>×'+format(MAIN['craft']['collect']['mul']())+'</div>'
+                hr = '<hr>'
+            }
+            if(n(MAIN['craft']['harvest']['mul']()).gt(1)){
+                mul = '<left><small><div>产出倍率:<br><li-hid>×'+format(MAIN['craft']['harvest']['mul']())+'</div></small></left>'
+                hr = '<hr>'
+            }
+            let times = '<hr>已标记: '+formatWhole(player.action.explore.collect,0)+' <grey>/ '+formatWhole(this.capped(),0)+' (遗忘)</grey>'
+            return "泥土从你的手中漏出"+base+gain+hr+'<small>'+luck+mul+"</small></left>"+times
+        },
+        cooldown(){return n(5)},
+        canClick(){return player.action.explore.collect.gte(1)},
+        data:{
+            actionDirt(){return []},
+        },
+        unlocked(){return player.action.explore.collectFound && !player.workshop.mine},
+    },
+    stone: {
+        name(){return '石料'},
+        capped(){return n(10).mul(n(getCitizensEffect('explorer', 'memory')).add(1)).floor()},
+        speed(){
+            let base = n(1)
+            if(player.workshop.binding){
+                base = base.add(0.25)
             }
             return base
         },
-        costSecond(){
-            let cost = this.cost()
-            return cost.div(getCraftCooldown('craftBrick')).mul(efficientValue.action)
-        },
-        gain(){
-            return n(1).mul(getCraftEfficient())
-        },
-        gainSecond(){
-            let gain = this.gain()
-            return gain.div(getCraftCooldown('craftBrick')).mul(efficientValue.action)
-        },
-        canCraft(){
-            return player.resource.stone.gte(this.cost())
-        },
-        onClick(){
-            gainResource('stone', n(this.cost()).neg())
-            gainResource('brick', n(this.gain()))
-            if(!getCraftCoerciveClick('craftBrick')){
-                player.game.collecting = null
-            }
-        },
-        afterClick(){
-            player.craft.craftBrickClick = true
-        },
-        handoff(){
-            handoffCollect('craftBrick')
-        },
-        coerciveClick(){return this.canCraft()},
-        canClick(){return this.canCraft()},
-        tooltip(){
-            let gain = '<hr>'+format(this.cost())+getResourceText('stone', true)+' -> '+format(this.gain())+getResourceText('brick', true)
-            gain += '<br><grey>'+format(this.costSecond())+getResourceText('stone', true)+'/s -> '+format(this.gainSecond())+getResourceText('brick', true)+'/s</grey>'
-            return '将石材加工成石砖'+gain+getCollectDisplay()
-        },
-        unlocked(){return player.workshop.processingWorkshop},
-        cooldown(){return n(40)},
-    },
-    craftLeather: {
-        name(){return '制造皮革'},
-        resource(){
-            return ['fur', 'leather']
-        },
-        cost(){
-            let base = n(10)
-            if(player.workshop.vegetableTanningWorkshop){
-                base = base.div(2)
+        lucky(){
+            let base = n(1)
+            if(player.workshop.binding){
+                base = base.add(0.5)
             }
             return base
         },
-        costSecond(){
-            let cost = this.cost()
-            return cost.div(getCraftCooldown('craftLeather')).mul(efficientValue.action)
+        gain: {
+            dirt: {
+                probability(){return n(100)},
+                base(){return n(0.5)},
+                float(){return n(0.5)},
+                unlocked(){return true},
+            },
+            stone: {
+                probability(){return n(100)},
+                base(){return n(3)},
+                float(){return n(7)},
+                unlocked(){return true},
+            },
+            copper: {
+                probability(){return n(7.5)},
+                base(){return n(2)},
+                float(){return n(2)},
+                unlocked(){return true},
+            },
         },
-        gain(){
-            return n(1).mul(getCraftEfficient())
+        tooltip(){
+            let speed = ''
+            let lucky = ''
+            let hr = ''
+            if(n(MAIN['craft']['stone']['speed']()).gt(1)){
+                speed = '<left>速度倍率: <mul>×</mul>'+format(MAIN['craft']['stone']['speed']())+'</left>'
+                hr = '<hr>'
+            }
+            if(n(MAIN['craft']['stone']['lucky']()).gt(1)){
+                lucky = '<left>幸运倍率: <mul>×</mul>'+format(MAIN['craft']['stone']['lucky']())+'</left>'
+                hr = '<hr>'
+            }
+            let times = '<hr>已标记: '+formatWhole(player.action.explore.stone,0)+' <grey>/ '+formatWhole(this.capped(),0)+' (遗忘)</grey>'
+            let unl = '<hr><grey>你需要工具才能去开采这些矿石</grey>'
+            if(player.workshop.pickaxe){
+                unl = ''
+            }
+            return '蕴含矿石?也许'+unl+hr+speed+lucky+times
         },
-        gainSecond(){
-            let gain = this.gain()
-            return gain.div(getCraftCooldown('craftLeather')).mul(efficientValue.action)
-        },
-        canCraft(){
-            return player.resource[this.resource()[0]].gte(this.cost())
+        mul(){
+            let base = n(1)
+            return base
         },
         onClick(){
-            gainResource([this.resource()[0]], n(this.cost()).neg())
-            gainResource([this.resource()[1]], n(this.gain()))
-            if(!getCraftCoerciveClick('craftLeather')){
-                player.game.collecting = null
+            for(i in MAIN['craft']['stone']['gain']){
+                let exp = n(Math.random() * 100)
+                let unlocked = true
+                if(MAIN['craft']['stone']['gain'][i]['unlocked']!==undefined){
+                    unlocked = MAIN['craft']['stone']['gain'][i]['unlocked']
+                }
+                if(unlocked){
+                    if(n(MAIN['craft']['stone']['gain'][i]['probability']()).gte(exp)){
+                        let random = n(Math.random()).mul(MAIN['craft']['stone']['gain'][i]['float']())
+                        gainResource(i, n(MAIN['craft']['stone']['gain'][i]['base']()).add(random))
+                    }
+                }
             }
+
+            player.action.explore.stone = player.action.explore.stone.sub(1)
         },
-        afterClick(){
-            player.craft.craftLeatherClick = true
-        },
-        handoff(){
-            handoffCollect('craftLeather')
-        },
-        coerciveClick(){return this.canCraft()},
-        canClick(){return this.canCraft()},
-        tooltip(){
-            let gain = '<hr>'+format(this.cost())+getResourceText(this.resource()[0], true)+' -> '+format(this.gain())+getResourceText(this.resource()[1], true)
-            gain += '<br><grey>'+format(this.costSecond())+getResourceText(this.resource()[0], true)+'/s -> '+format(this.gainSecond())+getResourceText(this.resource()[1], true)+'/s</grey>'
-            return '将毛皮加工成皮革'+gain+getCollectDisplay()
-        },
-        unlocked(){return player.workshop.processingWorkshop},
         cooldown(){return n(30)},
+        canClick(){return player.action.explore.stone.gte(1) && player.workshop.pickaxe},
+        unlocked(){return player.action.explore.stoneFound && !player.workshop.mine},
     },
-    craftPaper: {
-        name(){return '制造纸'},
-        resource(){
-            return ['leather', 'paper']
+    drop: {
+        name(){return '树枝'},
+        capped(){return n(4).mul(n(getCitizensEffect('explorer', 'memory')).add(1)).floor()},
+        gain:{
+            wood:{
+                probability(){return n(100)},
+                base(){return n(1)},
+                float(){return n(1)},
+                unlocked(){return true},
+            },
         },
-        cost(){
+        tooltip(){
+            let mul = ''
+            let hr = ''
+            if(n(MAIN['craft']['drop']['mul']()).gt(1)){
+                mul = '<left><small><div>产出倍率:<br><li-hid>×'+format(MAIN['craft']['drop']['mul']())+'</div></small></left>'
+                hr = '<hr>'
+            }
+            let times = '<hr>已标记: '+formatWhole(player.action.explore.drop,0)+' <grey>/ '+formatWhole(this.capped(),0)+' (遗忘)</grey>'
+            return '看起来目前这是你唯一的木头来源'+hr+mul+times
+        },
+        mul(){
+            let base = n(1)
+            return base
+        },
+        onClick(){
+            getStage(2)
+
+            for(i in MAIN['craft']['drop']['gain']){
+                let exp = n(Math.random() * 100)
+                if(n(MAIN['craft']['drop']['gain'][i]['probability']()).gte(exp)){
+                    let random = n(Math.random()).mul(MAIN['craft']['drop']['gain'][i]['float']())
+                    gainResource(i, n(MAIN['craft']['drop']['gain'][i]['base']()).add(random))
+                }
+            }
+
+            player.action.explore.drop = player.action.explore.drop.sub(1)
+        },
+        cooldown(){return n(5)},
+        canClick(){return player.action.explore.drop.gte(1)},
+        unlocked(){return player.action.explore.dropFound==true},
+    },
+    harvest: {
+        name(){return '收割'},
+        capped(){return n(5).mul(n(getCitizensEffect('explorer', 'memory')).add(1)).floor()},
+        gain:{
+            food:{
+                probability(){return n(100)},
+                base(){return n(1.5)},
+                float(){return n(1.5)},
+                unlocked(){return true},
+            },
+        },
+        tooltip(){
+            let mul = ''
+            let hr = ''
+            if(n(MAIN['craft']['harvest']['mul']()).gt(1)){
+                mul = '<left><small><div>产出倍率:<br><li-hid>×'+format(MAIN['craft']['harvest']['mul']())+'</div></small></left>'
+                hr = '<hr>'
+            }
+            let times = '<hr>已标记: '+formatWhole(player.action.explore.harvest,0)+' <grey>/ '+formatWhole(this.capped(),0)+' (遗忘)</grey>'
+            return '收集食物'+hr+mul+times
+        },
+        mul(){
+            let base = n(1)
+            return base
+        },
+        onClick(){
+            getStage(2)
+
+            for(i in MAIN['craft']['harvest']['gain']){
+                let exp = n(Math.random() * 100)
+                if(n(MAIN['craft']['harvest']['gain'][i]['probability']()).gte(exp)){
+                    let random = n(Math.random()).mul(MAIN['craft']['harvest']['gain'][i]['float']())
+                    gainResource(i, n(MAIN['craft']['harvest']['gain'][i]['base']()).add(random))
+                }
+            }
+
+            player.action.explore.harvest = player.action.explore.harvest.sub(1)
+        },
+        cooldown(){return n(5)},
+        auto(){return n(0)},
+        canClick(){return player.action.explore.harvest.gte(1)},
+        unlocked(){return player.action.explore.harvestFound==true},
+    },
+    beast: {
+        name(){return '野兽'},
+        capped(){return n(20).mul(n(getCitizensEffect('explorer', 'memory')).add(1)).floor()},
+        gain:{
+            food:{
+                probability(){return n(100)},
+                base(){return n(25)},
+                float(){return n(25)},
+                unlocked(){return true},
+            },
+            leather:{
+                probability(){return n(50)},
+                base(){return n(2.5)},
+                float(){return n(2.5)},
+                unlocked(){return true},
+            },
+        },
+        power(){
             let base = n(5)
             return base
         },
-        costSecond(){
-            let cost = this.cost()
-            return cost.div(getCraftCooldown('craftPaper')).mul(efficientValue.action)
-        },
-        gain(){
-            return n(1).mul(getCraftEfficient())
-        },
-        gainSecond(){
-            let gain = this.gain()
-            return gain.div(getCraftCooldown('craftPaper')).mul(efficientValue.action)
-        },
-        canCraft(){
-            return player.resource[this.resource()[0]].gte(this.cost())
+        tooltip(){
+            let mul = ''
+            let unl = '<hr><grey>你暂时拿它们无能为力</grey>'
+            if(n(gameGetPower()).gte(1)){
+                mul = '<hr><left>力量倍率: ~'+formatWhole(gameGetPower())+'<grey> | '+format(gameGetPower())+'><'+format(1)+'</grey></left>'
+                unl = ''
+            }
+            let times = '<hr>已标记: '+formatWhole(player.action.explore.beast,0)+' <grey>/ '+formatWhole(this.capped(),0)+' (遗忘)</grey>'
+            return '你从未见过这种动物<br>它们真的很强壮<br>不过你可以剥夺它们的血和肉'+unl+mul+times
         },
         onClick(){
-            gainResource([this.resource()[0]], n(this.cost()).neg())
-            gainResource([this.resource()[1]], n(this.gain()))
-            if(!getCraftCoerciveClick('craftPaper')){
-                player.game.collecting = null
+            let mul = formatWhole(n(gameGetPower()).min(player.action.explore.beast))
+            mul = n(Math.random()).mul(mul).ceil()
+
+            let food = n(0)
+            let leather = n(0)
+
+            for(let times = 0; times<Number(mul); times++){
+                for(let i in MAIN['craft']['beast']['gain']){
+                    let exp = n(Math.random() * 100)
+                    if(n(MAIN['craft']['beast']['gain'][i]['probability']()).gte(exp)){
+                        let random = n(Math.random()).mul(MAIN['craft']['beast']['gain'][i]['float']())
+                        let gain = n(MAIN['craft']['beast']['gain'][i]['base']()).add(random)
+                        gainResource(i, n(gain))
+                        if(i=='food'){
+                            food = food.add(gain)
+                        }
+                        if(i=='leather'){
+                            leather = leather.add(gain)
+                        }
+                    }
+                }
+            }    
+
+            player.action.explore.beast = player.action.explore.beast.sub(mul)
+
+            let get = ''
+            if(!n(food).eq(0)){
+                get += '<br><li-hid>'+format(food)+colorText('food')[1]
+            }
+            if(!n(leather).eq(0)){
+                get += '<br><li-hid>'+format(leather)+colorText('leather')[1]
+            }
+            if(player.citizens.hunt.lte(0)){
+                addLog('你捕猎到'+formatWhole(mul)+'只野兽,为你带来了'+get)
             }
         },
-        afterClick(){
-            player.craft.craftPaperClick = true
-        },
-        handoff(){
-            handoffCollect('craftPaper')
-        },
-        coerciveClick(){return this.canCraft()},
-        canClick(){return this.canCraft()},
-        tooltip(){
-            let gain = '<hr>'+format(this.cost())+getResourceText(this.resource()[0], true)+' -> '+format(this.gain())+getResourceText(this.resource()[1], true)
-            gain += '<br><grey>'+format(this.costSecond())+getResourceText(this.resource()[0], true)+'/s -> '+format(this.gainSecond())+getResourceText(this.resource()[1], true)+'/s</grey>'
-            return '将皮革加工成纸'+gain+getCollectDisplay()
-        },
-        unlocked(){return player.workshop.paperWorkshop},
-        cooldown(){return n(60)},
+        cooldown(){return n(45)},
+        canClick(){return player.action.explore.beast.gte(1) && n(gameGetPower()).gte(1)},
+        unlocked(){return player.action.explore.beastFound},
     },
-    crafManuscript: {
-        name(){return '制造手稿'},
-        resource(){
-            return [['paper', 'knowledge'], 'manuscript']
+    tree: {
+        name(){return '树'},
+        capped(){return n(5).mul(n(getCitizensEffect('explorer', 'memory')).add(1)).floor()},
+        gain:{
+            wood:{
+                probability(){return n(100)},
+                base(){return n(6)},
+                float(){return n(2)},
+                unlocked(){return true},
+            },
         },
-        cost(){
-            let base = n(5)
-            let base2 = n(100)
-            return [base, base2]
-        },
-        costSecond(){
-            let cost = this.cost()[0]
-            cost = cost.div(getCraftCooldown('crafManuscript')).mul(efficientValue.action)
-            let cost2 = this.cost()[1]
-            cost2 = cost2.div(getCraftCooldown('crafManuscript')).mul(efficientValue.action)
-            return [cost, cost2]
-        },
-        gain(){
-            return n(1).mul(getCraftEfficient())
-        },
-        gainSecond(){
-            let gain = this.gain()
-            return gain.div(getCraftCooldown('crafManuscript')).mul(efficientValue.action)
-        },
-        canCraft(){
-            let can = true
-            for(let i in this.resource()[0]){
-                can = can && player.resource[this.resource()[0][i]].gte(this.cost()[i])
+        tooltip(){
+            let unl = '<hr><grey>没有斧子是砍不了树的</grey>'
+            if(player.workshop.axe){
+                unl = ''
             }
-            return can
+            let times = '已标记: '+formatWhole(player.action.explore.tree,0)+' <grey>/ '+formatWhole(this.capped(),0)+' (遗忘)</grey>'
+            return unl+times
         },
         onClick(){
-            for(let i in this.resource()[0]){
-                gainResource([this.resource()[0][i]], n(this.cost()[i]).neg())
+            for(i in MAIN['craft']['tree']['gain']){
+                let exp = n(Math.random() * 100)
+                if(n(MAIN['craft']['tree']['gain'][i]['probability']()).gte(exp)){
+                    let random = n(Math.random()).mul(MAIN['craft']['tree']['gain'][i]['float']())
+                    gainResource(i, n(MAIN['craft']['tree']['gain'][i]['base']()).add(random))
+                }
             }
-            gainResource([this.resource()[1]], n(this.gain()))
-            if(!getCraftCoerciveClick('crafManuscript')){
-                player.game.collecting = null
-            }
+
+            player.action.explore.tree = player.action.explore.tree.sub(1)
         },
-        afterClick(){
-            player.craft.crafManuscriptClick = true
+        cooldown(){return n(15)},
+        canClick(){return player.action.explore.tree.gte(1) && player.workshop.axe},
+        unlocked(){return player.action.explore.treeFound},
+    },
+    meteorite: {
+        name(){return '陨铁'},
+        capped(){return n(5).mul(n(getCitizensEffect('explorer', 'memory')).add(1)).floor()},
+        gain:{
+            iron:{
+                probability(){return n(100)},
+                base(){return n(2)},
+                float(){return n(1)},
+                unlocked(){return true},
+            },
         },
-        handoff(){
-            handoffCollect('crafManuscript')
-        },
-        coerciveClick(){return this.canCraft()},
-        canClick(){return this.canCraft()},
         tooltip(){
-            let gain = '<hr>'+format(this.cost()[0])+getResourceText(this.resource()[0][0], true)+'+'+format(this.cost()[1])+getResourceText(this.resource()[0][1], true)+' -> '+format(this.gain())+getResourceText([this.resource()[1]], true)
-            gain += '<br><grey>('+format(this.costSecond()[0])+getResourceText(this.resource()[0][0], true)+'+'+format(this.costSecond()[1])+getResourceText(this.resource()[0][1], true)+')/s -> '+format(this.gainSecond())+getResourceText(this.resource()[1], true)+'/s</grey>'
-            return '将纸和知识加工成手稿'+gain+getCollectDisplay()
+            let times = '已标记: '+formatWhole(player.action.explore.meteorite,0)+' <grey>/ '+formatWhole(this.capped(),0)+' (遗忘)</grey>'
+            return times
         },
-        unlocked(){return player.workshop.manuscriptWorkshop},
-        cooldown(){return n(120)},
+        onClick(){
+            for(i in MAIN['craft']['meteorite']['gain']){
+                let exp = n(Math.random() * 100)
+                if(n(MAIN['craft']['meteorite']['gain'][i]['probability']()).gte(exp)){
+                    let random = n(Math.random()).mul(MAIN['craft']['meteorite']['gain'][i]['float']())
+                    gainResource(i, n(MAIN['craft']['meteorite']['gain'][i]['base']()).add(random))
+                }
+            }
+
+            player.action.explore.meteorite = player.action.explore.meteorite.sub(1)
+        },
+        cooldown(){return n(40)},
+        canClick(){return player.action.explore.meteorite.gte(1)},
+        unlocked(){return player.action.explore.meteoriteFound},
     },
 }

@@ -35,7 +35,7 @@ righttip {
     display: block;
 }
 
-funny {
+joker {
     margin-top: 2px;
     font-size: 12px;
     font-style: italic;
@@ -56,10 +56,6 @@ yellow {
     color: yellowgreen;
 }
 
-darkblue {
-    color: darkblue;
-}
-
 grey {
     color: #888;
 }
@@ -76,5 +72,5 @@ mul {
     margin-left: -3px;
     margin-right: -3px;
     font-size: small;
-    vertical-align: text-top;
+    vertical-align: middle;
 }
