@@ -1,23 +1,7 @@
 function getActionClick(id){
-	if(getActionCanClick(id)){
-		player['action'][id+'Click'] = true
-	}
-    if(MAIN['action'][id]['handoff']!==undefined){
-        MAIN['action'][id]['handoff']()
-    }
+    MAIN['action'][id]['onClick']()
+    
 	componentAction(id)
-}
-
-function getActionUnlocked(id){
-    let unlocked = true
-    if(MAIN['action'][id]['unlocked']!==undefined){
-        unlocked = MAIN['action'][id]['unlocked']()
-    }
-    return unlocked
-}
-
-function hasActionClick(id){
-    return player['action'][id+'Click']
 }
 
 function getActionCanClick(id){
@@ -28,32 +12,6 @@ function getActionCanClick(id){
     return click && getActionUnlocked(id)
 }
 
-function getActionCoerciveClick(id){
-    let coercive = false
-    if(MAIN['action'][id]['coerciveClick']!==undefined){
-        coercive = MAIN['action'][id]['coerciveClick']()
-    }
-    return coercive
-}
-
-function getActionCooldown(id){
-    return getEffectValue(tmpEffect.main?.action[id]?.cooldown, MAIN['action'][id]['cooldown']!==undefined)
-}
-
-function getActionAuto(id){
-    return getEffectValue(tmpEffect.main?.action[id]?.auto, MAIN['action'][id]['cooldown']!==undefined)
-}
-
-function getCraftClick(id){
-	if(getCraftCanClick(id)){
-		player['craft'][id+'Click'] = true
-	}
-    if(MAIN['craft'][id]['handoff']!==undefined){
-        MAIN['craft'][id]['handoff']()
-    }
-	componentCraft(id)
-}
-
 function getCraftUnlocked(id){
     let unlocked = true
     if(MAIN['craft'][id]['unlocked']!==undefined){
@@ -62,8 +20,18 @@ function getCraftUnlocked(id){
     return unlocked
 }
 
-function hasCraftClick(id){
-    return player['craft'][id+'Click']
+function getActionUnlocked(id){
+    let unlocked = true
+    if(MAIN['action'][id]['unlocked']!==undefined){
+        unlocked = MAIN['action'][id]['unlocked']()
+    }
+    return unlocked
+}
+
+function getCraftClick(id){
+    MAIN['craft'][id]['onClick']()
+    
+	componentCraft(id)
 }
 
 function getCraftCanClick(id){
@@ -74,20 +42,12 @@ function getCraftCanClick(id){
     return click && getCraftUnlocked(id)
 }
 
-function getCraftCoerciveClick(id){
-    let coercive = false
-    if(MAIN['craft'][id]['coerciveClick']!==undefined){
-        coercive = MAIN['craft'][id]['coerciveClick']()
+function getCraftUnlocked(id){
+    let unlocked = true
+    if(MAIN['craft'][id]['unlocked']!==undefined){
+        unlocked = MAIN['craft'][id]['unlocked']()
     }
-    return coercive
-}
-
-function getCraftCooldown(id){
-    return getEffectValue(tmpEffect.main?.craft[id]?.cooldown, MAIN['craft'][id]['cooldown']!==undefined)
-}
-
-function getCraftAuto(id){
-    return getEffectValue(tmpEffect.main?.craft[id]?.auto, MAIN['craft'][id]['cooldown']!==undefined)
+    return unlocked
 }
 
 function buildBuilding(id){

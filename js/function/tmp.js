@@ -174,27 +174,11 @@ function getTmpValue(){
     for(let i in MAIN['action']){
         tmp.main.action[i] = {}
         tmp.main.action[i].name = MAIN['action'][i]['name']?.() ?? ''
-
-        if(MAIN['action'][i]['cooldown']!==undefined){
-            tmp.main.action[i].effect ??= {}
-            tmp.main.action[i].effect.action ??= {}
-            tmp.main.action[i].effect.action.cooldown ??= {}
-            tmp.main.action[i].effect.action.cooldown[i] ??= {}
-            tmp.main.action[i].effect.action.cooldown[i].add = v(MAIN['action'][i]['cooldown']())
-        }
     }
     tmp.main.craft = {}
     for(let i in MAIN['craft']){
         tmp.main.craft[i] = {}
         tmp.main.craft[i].name = MAIN['craft'][i]['name']?.() ?? ''
-
-        if(MAIN['craft'][i]['cooldown']!==undefined){
-            tmp.main.craft[i].effect ??= {}
-            tmp.main.craft[i].effect.craft ??= {}
-            tmp.main.craft[i].effect.craft.cooldown ??= {}
-            tmp.main.craft[i].effect.craft.cooldown[i] ??= {}
-            tmp.main.craft[i].effect.craft.cooldown[i].add = v(MAIN['craft'][i]['cooldown']())
-        }
     }
     tmp.main.building = {}
     for(let i in MAIN['building']){
@@ -455,7 +439,7 @@ function getTmpEffectValue(){
                                 tmpEffect.resource.main[i] ??= {}
                                 tmpEffect.resource.main[i]['gain'] ??= {}
                                 tmpEffect.resource.main[i]['gain'][operator] ??= {}
-                                tmpEffect.resource.main[i]['gain'][operator][target] = {value: value, base: base, amount: amount, type: type, side: side, target: target}
+                                tmpEffect.resource.main[i]['gain'][operator][target+'_'+type] = {value: value, base: base, amount: amount, type: type, side: side, target: target}
                             }
                         }
                     }
@@ -472,77 +456,7 @@ function getTmpEffectValue(){
                                 tmpEffect.resource.main[i] ??= {}
                                 tmpEffect.resource.main[i]['capped'] ??= {}
                                 tmpEffect.resource.main[i]['capped'][operator] ??= {}
-                                tmpEffect.resource.main[i]['capped'][operator][target] = {value: value, base: base, amount: amount, type: type, side: side, target: target}
-                            }
-                        }
-                    }
-                    
-                    if(effect['action']!==undefined){
-                        if(effect['action']['auto']!==undefined){
-                            for(let i in effect['action']['auto']){
-                                for(let operator in effect['action']['auto'][i]){
-                                    let base = effect['action']['auto'][i][operator].getValue()
-                                    if(target==i){amount = n(1)}
-                                    let value = base.mul(amount)
-                                if(operator=='mul' || operator=='div'){
-                                    value = base.pow(amount)
-                                }
-                                    tmpEffect.main.action[i] ??= {}
-                                    tmpEffect.main.action[i]['auto'] ??= {}
-                                    tmpEffect.main.action[i]['auto'][operator] ??= {}
-                                    tmpEffect.main.action[i]['auto'][operator][target] = {value: value, base: base, amount: amount, type: type, side: side, target: target}
-                                }
-                            }
-                        }
-                        if(effect['action']['cooldown']!==undefined){
-                            for(let i in effect['action']['cooldown']){
-                                for(let operator in effect['action']['cooldown'][i]){
-                                    let base = effect['action']['cooldown'][i][operator].getValue()
-                                    if(target==i){amount = n(1)}
-                                    let value = base.mul(amount)
-                                    if(operator=='mul' || operator=='div'){
-                                        value = base.pow(amount)
-                                    }
-                                    tmpEffect.main.action[i] ??= {}
-                                    tmpEffect.main.action[i]['cooldown'] ??= {}
-                                    tmpEffect.main.action[i]['cooldown'][operator] ??= {}
-                                    tmpEffect.main.action[i]['cooldown'][operator][target] = {value: value, base: base, amount: amount, type: type, side: side, target: target}
-                                }
-                            }
-                        }
-                    }
-                    
-                    if(effect['craft']!==undefined){
-                        if(effect['craft']['auto']!==undefined){
-                            for(let i in effect['craft']['auto']){
-                                for(let operator in effect['craft']['auto'][i]){
-                                    let base = effect['craft']['auto'][i][operator].getValue()
-                                    if(target==i){amount = n(1)}
-                                    let value = base.mul(amount)
-                                    if(operator=='mul' || operator=='div'){
-                                        value = base.pow(amount)
-                                    }
-                                    tmpEffect.main.craft[i] ??= {}
-                                    tmpEffect.main.craft[i]['auto'] ??= {}
-                                    tmpEffect.main.craft[i]['auto'][operator] ??= {}
-                                    tmpEffect.main.craft[i]['auto'][operator][target] = {value: value, base: base, amount: amount, type: type, side: side, target: target}
-                                }
-                            }
-                        }
-                        if(effect['craft']['cooldown']!==undefined){
-                            for(let i in effect['craft']['cooldown']){
-                                for(let operator in effect['craft']['cooldown'][i]){
-                                    let base = effect['craft']['cooldown'][i][operator].getValue()
-                                    if(target==i){amount = n(1)}
-                                    let value = base.mul(amount)
-                                    if(operator=='mul' || operator=='div'){
-                                        value = base.pow(amount)
-                                    }
-                                    tmpEffect.main.craft[i] ??= {}
-                                    tmpEffect.main.craft[i]['cooldown'] ??= {}
-                                    tmpEffect.main.craft[i]['cooldown'][operator] ??= {}
-                                    tmpEffect.main.craft[i]['cooldown'][operator][target] = {value: value, base: base, amount: amount, type: type, side: side, target: target}
-                                }
+                                tmpEffect.resource.main[i]['capped'][operator][target+'_'+type] = {value: value, base: base, amount: amount, type: type, side: side, target: target}
                             }
                         }
                     }

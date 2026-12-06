@@ -1,4 +1,4 @@
-var VERSION = '0.3.1α'
+var VERSION = '0.4.0α'
 var VERSIONTIMES = n(1)
 
 function loadVersion(){

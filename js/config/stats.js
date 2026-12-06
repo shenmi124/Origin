@@ -42,102 +42,6 @@ function statsDiff(){
         }
     }
 
-    let action = ''
-    let actionU = false
-    action += `
-    <div style="display: inline-grid; width: 100px">行动</div>
-    <div style="display: inline-grid; width: 100px">完成次数</div>
-    <div style="display: inline-grid; width: 100px">基础耗时</div>
-    <div style="display: inline-grid; width: 100px">自动耗时</div>
-    <div style="display: inline-grid; width: 100px">手动耗时</div>
-    <br>`
-    for(let i in MAIN['action']){
-        if(player['action'][i+'Total'].gte(1)){
-            actionU = true
-            let time = n(0)
-			let activeSpeed = n(0)
-			let autoSpeed = n(getActionAuto(i))
-			let playerBase = n(1)
-			if(MAIN['action'][i]['player']!==undefined){
-				playerBase = MAIN['action'][i]['player']()
-			}
-			activeSpeed = activeSpeed.add(n(playerBase).mul(getEfficient('action')))
-			let actionSpeed = activeSpeed.add(autoSpeed)
-            let base = ''
-            if(MAIN['action'][i]['cooldown']!==undefined){
-                if(!n(MAIN['action'][i]['cooldown']()).eq(0)){
-                    base = formatTime(MAIN['action'][i]['cooldown']())
-                    time = MAIN['action'][i]['cooldown']()
-                }
-            }
-            let auto = ''
-            let act = ''
-            if(!n(time).eq(0)){
-                if(!n(autoSpeed).eq(0)){
-                    auto = formatTime(n(time).div(autoSpeed))
-                }
-                if(!n(actionSpeed).eq(0) && !n(playerBase).eq(0)){
-                    act = formatTime(n(time).div(actionSpeed))
-                }
-            }
-            action += `
-            <div style="display: inline-grid; width: 100px">`+MAIN['action'][i]['name']()+`</div>
-            <div style="display: inline-grid; width: 100px">`+formatWhole(player['action'][i+'Total'])+`</div>
-            <div style="display: inline-grid; width: 100px">`+base+`</div>
-            <div style="display: inline-grid; width: 100px">`+auto+`</div>
-            <div style="display: inline-grid; width: 100px">`+act+`</div>
-            <br>`
-        }
-    }
-
-    let craft = ''
-    let craftU = false
-    craft += `
-    <div style="display: inline-grid; width: 100px">行为</div>
-    <div style="display: inline-grid; width: 100px">完成次数</div>
-    <div style="display: inline-grid; width: 100px">基础耗时</div>
-    <div style="display: inline-grid; width: 100px">自动耗时</div>
-    <div style="display: inline-grid; width: 100px">手动耗时</div>
-    <br>`
-    for(let i in MAIN['craft']){
-        if(player['craft'][i+'Total'].gte(1)){
-            craftU = true
-            let time = n(0)
-			let activeSpeed = n(0)
-			let autoSpeed = n(getCraftAuto(i))
-			let playerBase = n(1)
-			if(MAIN['craft'][i]['player']!==undefined){
-				playerBase = MAIN['craft'][i]['player']()
-			}
-			activeSpeed = activeSpeed.add(n(playerBase).mul(getEfficient('action')))
-			let actionSpeed = activeSpeed.add(autoSpeed)
-            let base = ''
-            if(MAIN['craft'][i]['cooldown']!==undefined){
-                if(!n(MAIN['craft'][i]['cooldown']()).eq(0)){
-                    base = formatTime(MAIN['craft'][i]['cooldown']())
-                    time = MAIN['craft'][i]['cooldown']()
-                }
-            }
-            let auto = ''
-            let act = ''
-            if(!n(time).eq(0)){
-                if(!n(autoSpeed).eq(0)){
-                    auto = formatTime(n(time).div(autoSpeed))
-                }
-                if(!n(actionSpeed).eq(0) && !n(playerBase).eq(0)){
-                    act = formatTime(n(time).div(actionSpeed))
-                }
-            }
-            craft += `
-            <div style="display: inline-grid; width: 100px">`+MAIN['craft'][i]['name']()+`</div>
-            <div style="display: inline-grid; width: 100px">`+formatWhole(player['craft'][i+'Total'])+`</div>
-            <div style="display: inline-grid; width: 100px">`+base+`</div>
-            <div style="display: inline-grid; width: 100px">`+auto+`</div>
-            <div style="display: inline-grid; width: 100px">`+act+`</div>
-            <br>`
-        }
-    }
-
     let building = ''
     let buildingU = false
     building += `
@@ -188,9 +92,7 @@ function statsDiff(){
     }
 
     if(!resU){res = ''}
-    if(!actionU){action = ''}
     if(!buildingU){building = ''}
-    if(!craftU){craft = ''}
     if(!workshopU){workshop = ''}
-	getByID('statsSubtab', game+'<br>'+res+'<br>'+action+'<br>'+building+'<br>'+craft+'<br>'+workshop)
+	getByID('statsSubtab', game+'<br>'+res+'<br>'+building+'<br>'+workshop)
 }

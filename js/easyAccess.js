@@ -3,6 +3,9 @@ function nc(Decimal){
 }
 
 function getResourceUnlocked(res){
+	if(player['resource'][res]==undefined){
+		return false
+	}
     return player['resource'][res].gt(0) || player['resource'][res+'Unlocked']
 }
 

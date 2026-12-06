@@ -15,20 +15,6 @@ button:hover {
     background: rgb(219, 219, 219);
 }
 
-button.cold {
-    background: rgb(245, 245, 245, 0.9);
-    position: relative;
-    z-index: 2;
-}
-
-button.cold.complete {
-    cursor: not-allowed;
-}
-
-button.cold:hover {
-    background: rgb(219, 219, 219, 0.9);
-}
-
 button.res {
     color: red;
 }
@@ -43,12 +29,4 @@ button.capped {
 
 button.capped:hover {
     background-color: rgba(255, 0, 0, 0.2);
-}
-
-button.bar {
-    z-index: -1;
-    background: #000;
-    padding-bottom: 12px;
-    margin-left: -200px;
-    margin-right: 8px;
 }

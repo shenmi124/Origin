@@ -43,10 +43,8 @@ function loadTab(){
 
 function loadBase(){
 	let resourceStr = `
-		<div id="actionEfficientID" style="font-size: 12px"><tooltip `+loadTooltip(`action`, `efficient`, null)+`>效率</tooltip>: <span id="actionEfficient"></span></div>
 		<div id="happinessEfficientID" style="font-size: 12px"><tooltip `+loadTooltip(`happiness`, `efficient`, null)+`>幸福</tooltip>: <span id="happinessEfficient"></span></div>
 		<div id="stabilityEfficientID" style="font-size: 12px"><tooltip `+loadTooltip(`stability`, `efficient`, null)+`>稳定</tooltip>: <span id="stabilityEfficient"></span></div>
-		<br>
 	`
 	for(let i in RESOURCE['main']){
 		if(RESOURCE['main'][i]['newType']!==undefined){
@@ -74,7 +72,7 @@ function loadBase(){
 	}
 	getByID('actionLoadID', actionStr)
 	for(let i in MAIN['action']){
-		getByID(i+'LoadAction',`<br id="`+i+`actionBrID"><a id="`+i+`LoadActionID" class="action"></a><button id="action`+i+`BorderID" class="bar" style="clip-path: inset(0% 0% 0% 0%);"></button>`)
+		getByID(i+'LoadAction',`<br id="`+i+`actionBrID"><a id="`+i+`LoadActionID" class="action"></a>`)
 		componentAction(i)
 	}
 
@@ -84,7 +82,7 @@ function loadBase(){
 	}
 	getByID('craftLoadID', craftStr)
 	for(let i in MAIN['craft']){
-		getByID(i+'LoadCraft',`<br id="`+i+`craftBrID"><a id="`+i+`LoadCraftID" class="action"></a><button id="craft`+i+`BorderID" class="bar" style="clip-path: inset(0% 0% 0% 0%);"></button>`)
+		getByID(i+'LoadCraft',`<br id="`+i+`craftBrID"><a id="`+i+`LoadCraftID" class="action"></a>`)
 		componentCraft(i)
 	}
 

@@ -1,12 +1,9 @@
 function getWorldTime(){
-    if(player.workshop.cityRevolutionWorkshop){
-        return '城市革命'
-    }
     return ''
 }
 
 function getGametime(){
-    let getTime = player.workshop.sundialWorkshop
+    let getTime = false
 
     let time = player.game.time.mul(600)
     let year = n(time).div(31104000)
@@ -56,7 +53,7 @@ function getGametime(){
 }
 
 function getStage(){
-	if(player.stage.explore.gte(1)){
+	if(player.stage.story.gte(4)){
 		document.getElementById("loadResource").style.visibility = ''
         setTimeout(function(){
 			document.getElementById("loadResource").style.opacity = 1

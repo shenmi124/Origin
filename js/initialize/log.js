@@ -1,11 +1,13 @@
 let logQueue = []
+let logFunction = []
 let logTimes = 0
 let logComplete = 0
 
-function addLog(id, color="#000"){
+function addLog(id, color="#000", fun=''){
     logQueue.push(
         '<div class="logTimes" style="color: '+color+'; transition-duration: 1s; opacity: 0;" id="logTimes'+logTimes+'"><span style="padding: 0px 0px 2px 0px; font-size: 14px;">'+id+' <small><grey>'+/*new Date().getHours()+':'+new Date().getMinutes()+':'+new Date().getSeconds()+*/'</grey></small><br></span></div><br>'
     )
+    logFunction.push(fun)
     logTimes += 1
     if(logQueue[0]==undefined){
         insLog()
@@ -14,15 +16,19 @@ function addLog(id, color="#000"){
 
 function insLog(){
     if(logQueue[0]!==undefined){
-        addByID('logLoadID',logQueue[0])
+        addByID('logLoadID', logQueue[0])
         document.getElementById('logTimes'+logComplete).style.opacity = 0
         const times = logComplete
         setTimeout(function(){
             document.getElementById('logTimes'+times).style.opacity = 1
-        },100)
+            if(typeof logFunction[0]=='function'){
+                logFunction[0]()
+            }
+        }, 50)
         logComplete += 1
         logQueue.splice(0, 1)
+        logFunction.splice(0, 1)
     }
 }
 
-setInterval(insLog, 500)
+setInterval(insLog, 750)

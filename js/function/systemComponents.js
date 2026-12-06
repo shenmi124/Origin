@@ -1,7 +1,7 @@
 function componentAction(id){
 	getByID(id+"LoadActionID",`
 	<tooltip `+loadTooltip(id,'LoadTooltipAction')+`>
-		<button id="action`+id+`ButtonID" class="cold" onclick="getActionClick('`+id+`')">`+MAIN['action'][id]['name']()+`</button>
+		<button id="action`+id+`ButtonID" onclick="getActionClick('`+id+`')">`+MAIN['action'][id]['name']()+`</button>
 	</tooltip>
     `)
 }
@@ -9,7 +9,7 @@ function componentAction(id){
 function componentCraft(id){
     getByID(id+"LoadCraftID",`
     <tooltip `+loadTooltip(id,'LoadTooltipCraft')+`>
-        <button id="craft`+id+`ButtonID" class="cold" onclick="getCraftClick('`+id+`')">`+MAIN['craft'][id]['name']()+`</button>
+        <button id="craft`+id+`ButtonID" onclick="getCraftClick('`+id+`')">`+MAIN['craft'][id]['name']()+`</button>
     </tooltip>
     `)
 }

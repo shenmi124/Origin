@@ -1,6 +1,6 @@
 var TABBUTTON = {
     main: {
-        name(){return "建设"},
+        name(){return "行动"},
         subtab: {
             action: {
                 name(){return "主要"},
@@ -8,27 +8,27 @@ var TABBUTTON = {
             },
             building: {
                 name(){return "建筑"},
-                unlocked(){return player.workshop.builderWorkshop}
+                unlocked(){return false}
             },
         }
     },
     civics: {
         name(){return '文明'},
         subtab: {
-            allocation: {
-                name(){return "调配"},
-                unlocked(){return true}
-            },
             workshop: {
                 name(){return "研究"},
                 unlocked(){return true}
+            },
+            allocation: {
+                name(){return "调配"},
+                unlocked(){return getResourceUnlocked('citizens')}
             },
             network: {
                 name(){return "网状图"},
                 unlocked(){return player.setting.network}
             },
         },
-        unlocked(){return getResourceUnlocked('citizens')}
+        unlocked(){return getResourceUnlocked('research')}
     },
     setting: {
         name(){return "其他"},

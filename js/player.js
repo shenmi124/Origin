@@ -22,10 +22,6 @@ function calcAutomator(){
 
     for(let i in MAIN['action']){
         loader(['action', i+'Total'], n(0))
-        if(MAIN['action'][i]['cooldown']!==undefined){
-            loader(['action', i+'Cooldown'], n(0))
-            loader(['action', i+'Click'], false)
-        }
         if(MAIN['action'][i]['data']!==undefined){
             for(let id in MAIN['action'][i]['data']){
                 loader(['action', i, id], MAIN['action'][i]['data'][id]())
@@ -55,10 +51,6 @@ function calcAutomator(){
 
     for(let i in MAIN['craft']){
         loader(['craft', i+'Total'], n(0))
-        if(MAIN['craft'][i]['cooldown']!==undefined){
-            loader(['craft', i+'Cooldown'], n(0))
-            loader(['craft', i+'Click'], false)
-        }
         if(MAIN['craft'][i]['data']!==undefined){
             for(let id in MAIN['craft'][i]['data']){
                 loader(['craft', i, id], MAIN['craft'][i]['data'][id]())

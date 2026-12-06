@@ -99,113 +99,24 @@ function systemDiff(){
 function dataDiff(){
 	systemDiff()
 	gameDiff()
-	
+
 	for(let i in MAIN['action']){
-		if(getActionCooldown(i)!==undefined){
-			let activeSpeed = n(0)
-			let autoSpeed = n(getActionAuto(i))
-			if(hasActionClick(i)){
-				let base = n(1)
-				if(MAIN['action'][i]['player']!==undefined){
-					base = MAIN['action'][i]['player']()
-				}
-				activeSpeed = activeSpeed.add(n(base).mul(getEfficient('action')))
-			}
-			let actionSpeed = activeSpeed.add(autoSpeed)
-			if(!getActionCanClick(i)){
-				actionSpeed = n(0)
-				player['action'][i+'Cooldown'] = n(0)
-				player['action'][i+'Click'] = false
-			}
-
-			player['action'][i+'Cooldown'] = player['action'][i+'Cooldown'].add(n(actionSpeed).mul(DIFF)).min(n(getActionCooldown(i)).mul(20))
-
-			if(player['action'][i+'Cooldown'].gte(getActionCooldown(i)) && getActionCanClick(i)){
-				MAIN['action'][i]['onClick']()
-				player['action'][i+'Total'] = player['action'][i+'Total'].add(1)
-				NumberFix()
-				if(autoSpeed.gt(0)){
-					player['action'][i+'Cooldown'] = player['action'][i+'Cooldown'].sub(getActionCooldown(i))
-				}else{
-					player['action'][i+'Cooldown'] = n(0)
-				}
-				player['action'][i+'Click'] = false
-				MAIN['action'][i]['afterClick']?.()
-			}
-
-			if((hasActionClick(i) || !getActionCanClick(i)) && !getActionCoerciveClick(i)){
-				addedCss("action"+i+"ButtonID",'complete')
-				document.getElementById("action"+i+"ButtonID").disabled = true
-			}else{
-				removeCss("action"+i+"ButtonID",'complete')
-				document.getElementById("action"+i+"ButtonID").disabled = false
-			}
-
-			if(player.setting.action=='default'){
-				document.getElementById("action"+i+"BorderID").style.transitionDuration = '0.2s'
-			}else if(player.setting.action=='realtime'){
-				document.getElementById("action"+i+"BorderID").style.transitionDuration = '0s'
-			}else{
-				document.getElementById("action"+i+"BorderID").style.transitionDuration = '0.05s'
-			}
-			let border = player.action[i+'Cooldown'].div(n(getActionCooldown(i)).max(0.001)).min(1).mul(100)
-			if(player['action'][i+'Cooldown'].lte(0)){border = 100}
-			document.getElementById("action"+i+"BorderID").style.clipPath = 'inset(0% '+border+'% 0% 0%)'
+		if(getActionCanClick(i)){
+			removeCss("action"+i+"ButtonID",'complete')
+			document.getElementById("action"+i+"ButtonID").disabled = false
+		}else{
+			addedCss("action"+i+"ButtonID",'complete')
+			document.getElementById("action"+i+"ButtonID").disabled = true
 		}
 	}
-
+	
 	for(let i in MAIN['craft']){
-		if(getCraftCooldown(i)!==undefined){
-			let activeSpeed = n(0)
-			let autoSpeed = n(getCraftAuto(i))
-			if(hasCraftClick(i)){
-				let base = n(1)
-				if(MAIN['craft'][i]['player']!==undefined){
-					base = MAIN['craft'][i]['player']()
-				}
-				activeSpeed = activeSpeed.add(n(base).mul(getEfficient('action')))
-			}
-			let actionSpeed = activeSpeed.add(autoSpeed)
-			if(!getCraftCanClick(i)){
-				actionSpeed = n(0)
-				player['craft'][i+'Cooldown'] = n(0)
-				player['craft'][i+'Click'] = false
-			}
-
-			player['craft'][i+'Cooldown'] = player['craft'][i+'Cooldown'].add(n(actionSpeed).mul(DIFF)).min(n(getCraftCooldown(i)).mul(20))
-
-			if(player['craft'][i+'Cooldown'].gte(getCraftCooldown(i)) && getCraftCanClick(i)){
-				MAIN['craft'][i]['onClick']()
-				player['craft'][i+'Total'] = player['craft'][i+'Total'].add(1)
-				NumberFix()
-				autoSpeed = n(getCraftAuto(i))
-				if(autoSpeed.gt(0)){
-					player['craft'][i+'Cooldown'] = player['craft'][i+'Cooldown'].sub(getCraftCooldown(i))
-				}else{
-					player['craft'][i+'Cooldown'] = n(0)
-				}
-				player['craft'][i+'Click'] = false
-				MAIN['craft'][i]['afterClick']?.()
-			}
-
-			if((hasCraftClick(i) || !getCraftCanClick(i)) && !getCraftCoerciveClick(i)){
-				addedCss("craft"+i+"ButtonID",'complete')
-				document.getElementById("craft"+i+"ButtonID").disabled = true
-			}else{
-				removeCss("craft"+i+"ButtonID",'complete')
-				document.getElementById("craft"+i+"ButtonID").disabled = false
-			}
-
-			if(player.setting.action=='default'){
-				document.getElementById("craft"+i+"BorderID").style.transitionDuration = '0.2s'
-			}else if(player.setting.action=='realtime'){
-				document.getElementById("craft"+i+"BorderID").style.transitionDuration = '0s'
-			}else{
-				document.getElementById("craft"+i+"BorderID").style.transitionDuration = '0.05s'
-			}
-			let border = player.craft[i+'Cooldown'].div(n(getCraftCooldown(i)).max(0.001)).min(1).mul(100)
-			if(player['craft'][i+'Cooldown'].lte(0)){border = 100}
-			document.getElementById("craft"+i+"BorderID").style.clipPath = 'inset(0% '+border+'% 0% 0%)'
+		if(getCraftCanClick(i)){
+			removeCss("craft"+i+"ButtonID",'complete')
+			document.getElementById("craft"+i+"ButtonID").disabled = false
+		}else{
+			addedCss("craft"+i+"ButtonID",'complete')
+			document.getElementById("craft"+i+"ButtonID").disabled = true
 		}
 	}
 

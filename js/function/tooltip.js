@@ -165,8 +165,14 @@ function resourceTooltipDisplay(effect){
 	if(id==target){
 		name = '初始数值'
 		if(tooltipType=='gain'){
-			if(RESOURCE['main'][id]['gainTooltip']!==undefined){
-				name = RESOURCE['main'][id]['gainTooltip']()
+			if(tooltipOperator=='add'){
+				if(RESOURCE['main'][id]['gainTooltip']!==undefined){
+					name = RESOURCE['main'][id]['gainTooltip']()
+				}
+			}else{
+				if(RESOURCE['main'][id]['gainCostTooltip']!==undefined){
+					name = RESOURCE['main'][id]['gainCostTooltip']()
+				}
 			}
 		}
 		if(tooltipType=='capped'){
@@ -489,25 +495,10 @@ function tooltip(id, id2, id3){
 		if(MAIN['action'][id]['name']!=undefined){
 			name = MAIN['action'][id]['name']()
 		}
-		let action = getActionAuto(id)
-		if(hasActionClick(id)){
-			let base = n(1)
-			if(MAIN['action'][id]['player']!==undefined){
-				base = MAIN['action'][id]['player']()
-			}
-			action = action.add(n(base).mul(getEfficient('action')))
-		}
-		let time = '<hr><left>'+format(player['action'][id+'Cooldown'])+' / '+format(getActionCooldown(id))+' | '+format(n(player['action'][id+'Cooldown']).div(getActionCooldown(id)).mul(100))+'% | '+format(n(getActionCooldown(id)).div(action))+'s | (+'+format(action)+'/s)</left>'
-		if(isNaN(n(getActionCooldown(id)).div(action))){
-			time = '<hr><left>'+format(player['action'][id+'Cooldown'])+' / '+format(getActionCooldown(id))+'</left>'
-		}
-		if(!forecastActionTime()){
-			time = ''
-		}
 		if(MAIN['action'][id]['tooltip']!=undefined){
-			return getTooltipID(name+'<hr><small>'+MAIN['action'][id]['tooltip']()+time)
+			return getTooltipID(name+'<hr><small>'+MAIN['action'][id]['tooltip']())
 		}else{
-			return getTooltipID('未命名')
+			return getTooltipID(name)
 		}
     }
 
@@ -516,25 +507,10 @@ function tooltip(id, id2, id3){
 		if(MAIN['craft'][id]['name']!=undefined){
 			name = MAIN['craft'][id]['name']()
 		}
-		let craft = getCraftAuto(id)
-		if(hasCraftClick(id)){
-			let base = n(1)
-			if(MAIN['craft'][id]['player']!==undefined){
-				base = MAIN['craft'][id]['player']()
-			}
-			craft = craft.add(n(base).mul(getEfficient('action')))
-		}
-		let time = '<hr><left>'+format(player['craft'][id+'Cooldown'])+' / '+format(getCraftCooldown(id))+' | '+format(n(player['craft'][id+'Cooldown']).div(getCraftCooldown(id)).mul(100))+'% | '+format(n(getCraftCooldown(id)).div(craft))+'s | (+'+format(craft)+'/s)</left>'
-		if(isNaN(n(getCraftCooldown(id)).div(craft))){
-			time = '<hr><left>'+format(player['craft'][id+'Cooldown'])+' / '+format(getCraftCooldown(id))+'</left>'
-		}
-		if(!forecastActionTime()){
-			time = ''
-		}
 		if(MAIN['craft'][id]['tooltip']!=undefined){
-			return getTooltipID(name+'<hr><small>'+MAIN['craft'][id]['tooltip']()+time)
+			return getTooltipID(name+'<hr><small>'+MAIN['craft'][id]['tooltip']())
 		}else{
-			return getTooltipID('未命名')
+			return getTooltipID(name)
 		}
 	}
 
@@ -933,44 +909,6 @@ function tooltip(id, id2, id3){
 			}
 		}
 
-		let action = ''
-		for(let act of ['action', 'craft']){
-			if(tmp.civics.workshop[id].effect?.[act]!==undefined){
-				for(let it in tmp.civics.workshop[id].effect?.[act]){
-					if(it=='auto'){
-						for(let ia in tmp.civics.workshop[id].effect?.[act].auto){
-							let operator = Object.keys(tmp.civics.workshop[id].effect[act].auto[ia])[0]
-							action += effectText({
-								name: MAIN[act][ia]['name'](),
-								firstDisplay: getOperator(operator),
-								lastDisplay: getOperator(operator)=='add' ? '/s' : '',
-								multiplication: false,
-								firstEffectDisplay: getOperator(operator)=='add' ? '进度' : '速度',
-								value: tmp.civics.workshop[id].effect[act].auto[ia][operator].getValue(),
-								amount: player['workshop'][id],
-							})
-						}
-					}else if(it=='cooldown'){
-						for(let ia in tmp.civics.workshop[id].effect?.[act].cooldown){
-							let operator = Object.keys(tmp.civics.workshop[id].effect[act].cooldown[ia])[0]
-							action += effectText({
-								name: MAIN[act][ia]['name'](),
-								firstDisplay: getOperator(operator),
-								lastDisplay: '',
-								multiplication: false,
-								firstEffectDisplay: '冷却',
-								value: tmp.civics.workshop[id].effect[act].cooldown[ia][operator].getValue(),
-								amount: player['workshop'][id],
-							})
-						}
-					}
-				}
-			}
-		}
-		if(action!==''){
-			action = `<hr><a style='font-size: 14px'>行动</a>` + action
-		}
-
 		let adjustment = ''
 		if(tmp.civics.workshop[id].adjustment!==undefined){
 			for(let i in tmp.civics.workshop[id].adjustment){
@@ -1001,7 +939,7 @@ function tooltip(id, id2, id3){
 			}
 		}
 		cost += '</left>'
-		return getTooltipID(CIVICS['workshop'][id]['name']()+keep+'<small>'+too+cost+gain+capped+action+adjustment+special+unlocked+'</samll>')
+		return getTooltipID(CIVICS['workshop'][id]['name']()+keep+'<small>'+too+cost+gain+capped+adjustment+special+unlocked+'</samll>')
 	}
 
 	if(id2=='efficient'){
